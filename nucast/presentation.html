@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NuCast: interactive presentation</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNzFiMjEiLz4KICA8cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU4YTZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPGNpcmNsZSBjeD0iNDQiIGN5PSI0NSIgcj0iMi42IiBmaWxsPSIjM2ZiOTUwIi8+CiAgPHBhdGggZD0iTTMyIDEwdjIwbS04LTggOCA4IDgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTZlOWVmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=">
+<style>
+:root{--bg:#0b0e13;--line:#2a313b;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#58a6ff;--ok:#3fb950;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:58px}body{margin:0;background:radial-gradient(1200px 700px at 78% -5%,#17305a66,transparent),var(--bg);color:var(--fg);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--acc)}button{font:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 16px;padding:9px 26px;background:#0b0e13f2;border-bottom:1px solid var(--line);font-size:14px}
+header b{display:flex;gap:9px;align-items:center;font-size:16px}header nav{display:flex;gap:7px;margin:0 auto}header nav a{width:26px;height:26px;display:grid;place-items:center;border-radius:50%}header nav a::before{content:"";width:9px;height:9px;border-radius:50%;background:#3d4754;transition:.25s}header nav a.seen::before{background:#2b5a94}header nav a.on::before{background:var(--acc);transform:scale(1.45)}
+.btn{display:inline-block;border:1px solid #38424f;background:#1c222b;color:var(--fg);border-radius:8px;padding:7px 15px;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:38px;line-height:1.4}.btn:hover{border-color:#6b7a8d}.btn.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+section{min-height:calc(100vh - 57px);padding:44px 4vw;display:grid;align-content:center;gap:24px 3.5vw;border-bottom:1px solid #1b212a;max-width:2100px;margin:0 auto}
+.kick{color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}h1{font-size:clamp(36px,5.4vw,82px);line-height:1.05;margin:0 0 18px;letter-spacing:-.025em}h1 em{font-style:normal;color:var(--acc)}h2{font-size:clamp(26px,2.7vw,44px);line-height:1.15;margin:0 0 14px;letter-spacing:-.015em}
+.t p{margin:0 0 14px;color:#c9d1d9;max-width:62ch}.t .more{font-size:14.5px}.t ul{padding-left:20px;margin:0 0 14px;color:#c9d1d9}.pl{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px}#wall button{position:relative;aspect-ratio:4/3;border:1px solid #38424f;border-radius:6px;background:#0f141b;padding:0;cursor:pointer;overflow:hidden;color:#fff;font:600 10.5px/1.1 "Segoe UI",sans-serif}
+#wall i{position:absolute;inset:auto 0 0 0;height:0;background:var(--c);opacity:.35;transition:height .5s linear,opacity .5s}#wall span{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .4s;overflow-wrap:anywhere}#wall .rdy{border-color:var(--c)}#wall .rdy i{height:100%;opacity:.62}#wall .rdy span{opacity:1}#wall button:hover{border-color:#fff}
+.wn{color:var(--dim);font-size:14px;margin:12px 0 0}.wn b{color:var(--fg);font-variant-numeric:tabular-nums}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.cards>*{background:#12161c;border:1px solid var(--line);border-radius:11px;padding:15px 17px;color:var(--fg);text-decoration:none;font-size:15px;line-height:1.5}.cards a:hover{border-color:var(--acc)}.cards b{display:block;font-size:16.5px;margin-bottom:3px}.cards a b{color:var(--acc)}
+.keys{color:var(--dim);font-size:13px}
+@media(min-width:1150px){section:not(.wide){grid-template-columns:minmax(300px,31fr) minmax(0,69fr);align-items:center}}
+@media(min-width:2000px){body{font-size:20px}header{font-size:16px}#wall{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+@media(max-width:900px){header{padding:8px 12px;flex-wrap:wrap}header nav{display:none}header .keys{display:none}header .row{margin-left:auto}section{padding:34px 12px;min-height:0}.t,#hero>div{padding:0 4px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><b><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxNzFiMjEiLz4KICA8cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU4YTZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPGNpcmNsZSBjeD0iNDQiIGN5PSI0NSIgcj0iMi42IiBmaWxsPSIjM2ZiOTUwIi8+CiAgPHBhdGggZD0iTTMyIDEwdjIwbS04LTggOCA4IDgtOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTZlOWVmIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" width="22" height="22" alt="">NuCast</b><nav aria-label="Chapters of the tour"></nav><span class="keys">&larr; &rarr; chapter &middot; P play</span><span class="row"><button class="btn go" id="auto" type="button">&#9654; Play the tour</button></span></header>
+<main>
+<section id="hero"><div class="t"><p class="kick">Welcome to NuCast</p><h1>Any computer.<br>Any system.<br><em>From the network.</em></h1>
+<p>NuCast puts Windows, Linux, BSD or a hypervisor on real computers and virtual machines, checks that it works, and keeps track of it. Nobody carries a USB stick around.</p>
+<p class="row"><button class="btn go" id="auto2" type="button">&#9654; Play the tour</button><a class="btn" href="#journey">Look around yourself</a></p><p class="keys">12 short chapters. Every picture can be operated: choose, switch off, break, repair.</p></div>
+<div><div id="wall" aria-label="Example room of computers"></div><p class="wn"><b id="wr">0</b> of <b id="wt">0</b> computers are ready. Click one to give it another system.</p></div></section>
+
+<section id="journey" data-t="One computer"><div class="t"><p class="kick">The idea</p><h2>The computer asks. NuCast answers.</h2><p>You choose in the browser what a machine gets. At its next start it asks the network, and NuCast sends the right thing: an image, an installer, a disk on the network, or simply &ldquo;use your own disk&rdquo;.</p><p>So it works the same for an empty disk, a broken system and a healthy one. No software has to be on the machine before.</p></div><div data-play="journey"></div></section>
+
+<section id="netboot" data-t="Finding NuCast"><div class="t"><p class="kick">Starting from the network</p><h2>Your router stays as it is</h2><p>Two answers to one question: the router gives the address, NuCast adds &ldquo;and your boot program is here&rdquo;. If NuCast is off, every computer simply starts its own system.</p></div><div data-play="netboot"></div></section>
+
+<section id="chunks" data-t="Images"><div class="t"><p class="kick">Images</p><h2>A hundred images, one copy of each piece</h2><p>Images are cut into small pieces, and each piece is named after its content. What two images have in common is stored once. A damaged piece no longer matches its name, so it never reaches a machine.</p></div><div data-play="chunks"></div></section>
+
+<section id="deploy" data-t="Deploying"><div class="t"><p class="kick">Deploying</p><h2>Only what is missing travels</h2><p>NuCast compares first and writes only the difference. Then the copy becomes a computer of its own, with its own name, IDs, drivers and network, on a larger or a smaller disk.</p></div><div data-play="deploy"></div></section>
+
+<section id="build" data-t="Building images"><div class="t"><p class="kick">You bring the ISO</p><h2>NuCast builds the image, and proves it</h2><p>A virtual machine appears, the system is installed with your programs and the updates you chose, and it is captured. The image counts as tested only after a copy of it has started and answered.</p></div><div data-play="build"></div></section>
+
+<section id="support" data-t="What runs where"><div class="t"><p class="kick">Before anything is erased</p><h2>Will it run on this computer?</h2><p>NuCast reads the parts of the machine and the drivers inside each system, and compares. It says what works, what it can add by itself, and what cannot work, with the reason.</p></div><div data-play="support"></div></section>
+
+<section id="diskless" data-t="Diskless"><div class="t"><p class="kick">Diskless</p><h2>Computers without a disk</h2><p>The disk is on a storage node, and the computer notices no difference. NuCast is not in the way of the data. With two mirrored nodes, one may fail.</p></div><div data-play="diskless"></div></section>
+
+<section id="golden" data-t="Golden images"><div class="t"><p class="kick">Golden images</p><h2>Change it once, give it to all</h2><p>Open one computer for maintenance, change it, publish. The others get it now or at their next start. If the new version is no good, go back.</p></div><div data-play="golden"></div></section>
+
+<section id="queue" data-t="The queue"><div class="t"><p class="kick">Many at once</p><h2>Every waiting job says why</h2><p>Jobs run in lanes, one for each kind of work. What waits tells you the reason in plain words, and what breaks off is tried again by itself.</p></div><div data-play="queue"></div></section>
+
+<section id="learning" data-t="Self-repair"><div class="t"><p class="kick">Self-repair</p><h2>It makes a mistake only so often</h2><p>NuCast remembers each failure, what was tried and whether it helped. The next computer of the same kind gets what helped, and later the problem does not appear at all.</p></div><div data-play="learning"></div></section>
+
+<section id="domain" data-t="Domains"><div class="t"><p class="kick">The network around it</p><h2>A domain, if you need one</h2><p>NuCast builds a Windows or Samba domain with a second controller, daily backups and a starting set of rules for three security zones. New computers join by themselves.</p></div><div data-play="domain"></div></section>
+
+<section id="end" class="wide" data-t="Start"><div class="t"><p class="kick">That is NuCast</p><h2>You bring the computers and the systems</h2><p>NuCast does the rest: images, drivers, names, checks, storage, a domain. Three steps to the first computer:</p></div>
+<div class="cards"><div><b>1. Getting started</b>NuCast checks itself what is still missing, step by step.</div><div><b>2. Add an ISO</b>Windows, Linux, BSD or a hypervisor. NuCast builds the image.</div><div><b>3. Switch a computer on</b>Let it start from the network. It appears in the list by itself.</div><div><b>The readme</b>Each part explained, with pictures, scenes like these, and the code.</div></div></section>
+</main>
+<script>
+/* The interactive scenes of the readme and of the tour. One scene, one entry
+   in SC; a page shows it with <div data-play="name"></div>. Everything here is
+   an example: no names, addresses or figures of a real network. */
+(()=>{'use strict';
+const CSS=`
+.pl{--ok:#3fb950;--warn:#d29922;--bad:#f85149;--vio:#d2a8ff;--acc:#58a6ff;margin:18px 0;background:#12161c;border:1px solid #2f3a48;border-radius:12px;overflow:hidden;font-size:13.5px;line-height:1.45;break-inside:avoid;color:#e6e9ef}
+.pl *{box-sizing:border-box}.pl-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:11px 16px;background:linear-gradient(90deg,#1a2740,#171b21 70%);border-bottom:1px solid #2a313b}
+.pl-h b{font-size:15px}.pl-h span{color:#9aa4b2;font-size:12.5px}
+.pl-o{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px 0}.pl-o>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.pl-o label{color:#9aa4b2;margin-right:4px;font-size:12.5px}
+.pl button{font:inherit;color:#e6e9ef;background:#1c222b;border:1px solid #38424f;border-radius:7px;padding:5px 11px;cursor:pointer;min-height:32px;touch-action:manipulation}.pl button:hover:not(:disabled){border-color:#6b7a8d;background:#232b36}.pl button:disabled{opacity:.42;cursor:default}
+.pl button:focus-visible,.pl [tabindex]:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}.pl button.on{background:#1f3a5f;border-color:#58a6ff}.pl button.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}.pl button.pl-hit{box-shadow:0 0 0 3px #58a6ff88}
+.pl-s{position:relative;padding:16px;min-height:150px}.pl-s>svg.pl-w{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pl-w line{stroke:#38424f;stroke-width:2;stroke-dasharray:4 5}.pl-w line.hot{stroke:#58a6ff;stroke-dasharray:none}.pl-w line.cut{stroke:#f85149;stroke-dasharray:2 7}
+.pl-g{display:grid;gap:14px 10%;position:relative;align-items:center;margin-bottom:14px}.pl-g:last-child{margin-bottom:0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:7%}.g4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:10px}.pl-col{display:grid;gap:12px;min-width:0}
+.pl-n{position:relative;z-index:1;background:#0b0e12;border:1px solid #38424f;border-top:3px solid var(--c,#6b7a8d);border-radius:9px;padding:9px 11px;min-width:0;text-align:left;transition:border-color .3s,opacity .3s,box-shadow .3s;color:inherit;font:inherit;display:block;width:100%}
+.pl button.pl-n{background:#0b0e12;border-top:3px solid var(--c,#6b7a8d);padding:9px 11px}.pl-n b{display:flex;gap:7px;align-items:center;font-size:13.5px}.pl-n svg{width:18px;height:18px;flex:none;stroke:var(--c,#9aa4b2);fill:none;stroke-width:1.7}.pl-n small{display:block;color:#9aa4b2;font-size:12.5px;min-height:1.45em;overflow-wrap:anywhere}
+.pl-n.acc{--c:var(--acc)}.pl-n.ok{--c:var(--ok)}.pl-n.warn{--c:var(--warn)}.pl-n.bad{--c:var(--bad)}.pl-n.vio{--c:var(--vio)}.pl-n.off{opacity:.5;--c:#4b5563}.pl-n.glow{box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#58a6ff) 28%,transparent)}
+.pl-scr{background:#05070a;border:1px solid #38424f;border-radius:7px;margin-top:7px;padding:7px 9px;height:88px;overflow:hidden;font:11.5px/1.45 Consolas,monospace;color:#8b949e;display:flex;flex-direction:column;justify-content:flex-end}.pl-scr i{font-style:normal;display:block;overflow-wrap:anywhere}.pl-scr .ok{color:#3fb950}.pl-scr .acc{color:#79c0ff}.pl-scr .bad{color:#ff7b72}.pl-scr .warn{color:#e3b341}.pl-scr.full{justify-content:center;align-items:center;text-align:center;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;color:#fff;background:var(--b,#0b3d91)}
+.pl-dot{position:absolute;z-index:3;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#0b0e12;background:var(--d,#58a6ff);border-radius:99px;padding:1px 8px;min-width:12px;min-height:12px;white-space:nowrap;box-shadow:0 0 12px var(--d,#58a6ff)}
+.pl-dot.s{padding:0;min-width:9px;min-height:9px}
+.pl-cs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.pl-c{width:30px;height:24px;border-radius:5px;border:0;font:600 11px/24px Consolas,monospace;font-style:normal;text-align:center;color:#0b0e12;background:hsl(var(--h,210) 70% 66%);transition:opacity .25s,transform .25s,background .3s;padding:0;display:inline-block}
+.pl button.pl-c{min-height:26px;height:26px;padding:0;border:0;background:hsl(var(--h,210) 70% 66%);color:#0b0e12;font:600 11px/26px Consolas,monospace}.pl-c.e{background:none!important;box-shadow:inset 0 0 0 1px #4b5563;color:#6b7a8d}.pl-c.new{box-shadow:0 0 0 2px #fff}.pl-c.pick{transform:scale(1.18);box-shadow:0 0 0 2px #fff}.pl-c.low{opacity:.28}.pl-c.hurt{background:repeating-linear-gradient(45deg,#f85149 0 4px,#5c1a17 4px 8px)!important;color:#fff!important}
+.pl-r{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid #232a33}.pl-r:last-child{border:0}.pl-r small{color:#9aa4b2}
+.pl-bar{height:14px;border-radius:7px;background:#0b0e12;border:1px solid #38424f;overflow:hidden;display:flex}.pl-bar i{display:block;height:100%;background:var(--c,#58a6ff);transition:width .35s}.pl-bar i.e{background:none}
+.pl-k{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;color:#9aa4b2;font-size:12.5px}.pl-k b{color:#e6e9ef;font-size:15px;font-variant-numeric:tabular-nums}
+.pl-a{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.pl-tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;color:#0b0e12;background:var(--c,#9aa4b2);white-space:nowrap}
+.pl-tag.ok,.pl i.ok{--c:var(--ok)}.pl-tag.warn,.pl i.warn{--c:var(--warn)}.pl-tag.bad,.pl i.bad{--c:var(--bad)}.pl-tag.acc,.pl i.acc{--c:var(--acc)}.pl-tag.vio,.pl i.vio{--c:var(--vio)}
+.pl-chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:5px 14px;margin-top:10px}.pl-chk div{color:#6b7a8d}.pl-chk div::before{content:"\\25CB";margin-right:7px}.pl-chk div.on{color:#e6e9ef}.pl-chk div.on::before{content:"\\2713";color:var(--ok)}.pl-chk div.no{color:#ff7b72}.pl-chk div.no::before{content:"\\2715"}
+.pl-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}.pl-l li{margin:0;background:#0b0e12;border:1px solid #2a313b;border-left:3px solid var(--c,#6b7a8d);border-radius:6px;padding:5px 10px;font-size:13px}.pl-l li small{color:#9aa4b2;display:block}
+.pl-p{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}.pl-p h4{margin:0 0 5px;font-size:12.5px;color:#9aa4b2;font-weight:600}.pl-box{background:#0b0e12;border:1px solid #2a313b;border-radius:9px;padding:9px 11px;min-width:0}
+.pl-b{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid #2a313b;background:#0f1318}.pl-b p{margin:0 0 0 6px;flex:1;min-width:0;min-height:2.9em;display:flex;align-items:center}
+.pl-hold .pl-dot{animation-play-state:paused}
+@media(min-width:2000px){.pl{font-size:15.5px}.pl-n b,.pl-n small{font-size:15px}.pl-scr{font-size:13px;height:104px}}
+@media(max-width:560px){.pl-s{padding:12px 10px}.pl-g{column-gap:12px}.g3{column-gap:14px}.g4{grid-template-columns:1fr 1fr}.pl-n{padding:7px 8px}.pl-n b{font-size:12.5px;gap:5px}.pl-n small{font-size:11.5px}.pl-n svg{width:15px;height:15px}.pl-scr{font-size:10px;height:92px;padding:5px 6px}.pl-b{flex-wrap:wrap}.pl-b p{flex-basis:100%;margin:0;order:-1;min-height:4.4em}.pl-r{grid-template-columns:1fr auto}.pl-r>:nth-child(2){grid-column:1/-1;grid-row:2}.pl-dot{font-size:10.5px;padding:1px 6px}.pl button{min-height:38px}.pl button.pl-c{min-height:30px;height:30px;line-height:30px}}
+@media print{.pl{display:none}}`;
+const IC={pc:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',srv:'<path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/>',disk:'<path d="M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0"/>',net:'<path d="M3 14h18v6H3zM7 17h.01M12 14V8M8 6a6 6 0 0 1 8 0M5 3a10 10 0 0 1 14 0"/>',cloud:'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.500 4.500 0 0 1 0 9z"/>',box:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',key:'<path d="M14 10a4 4 0 1 0-3 4l2-1v3h3v3h4v-3z"/>',man:'<path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0"/>'};
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e};
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hue=x=>{let n=7;for(const c of x)n=(n*31+c.charCodeAt(0))%997;return n*137%360};
+const cell=(x,cls='',tag='i')=>{const c=el(tag,'pl-c '+cls,x||'');if(x)c.style.setProperty('--h',hue(x));else c.classList.add('e');return c};
+const gb=n=>(n>=10?Math.round(n):Math.round(n*10)/10)+' GB';
+const ALL=[],SC={};
+
+class Play{
+ constructor(root){
+  this.root=root;this.name=root.dataset.play;this.sc=SC[this.name];this.opt={};this.vis=false;this.fast=1;this.state='idle';
+  root.classList.add('pl');root.setAttribute('role','group');root.setAttribute('aria-label','Interactive: '+this.sc.title);
+  root.append(el('div','pl-h',el('b','',this.sc.title),el('span','',this.sc.hint)));
+  if(this.sc.opts){const o=el('div','pl-o');for(const [id,label,items] of this.sc.opts){this.opt[id]=items[0][0];const g=el('div','',el('label','',label));g.setAttribute('role','group');g.setAttribute('aria-label',label);
+    for(const [v,t] of items){const b=el('button',v===this.opt[id]?'on':'',t);b.type='button';b.setAttribute('aria-pressed',v===this.opt[id]);b.onclick=()=>{this.opt[id]=v;g.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});this.touched=true;this.sc.live?this.sc.live(this):this.start()};g.append(b)}
+    o.append(g)}root.append(o)}
+  this.stage=el('div','pl-s');
+  const B=(t,l,f)=>{const b=el('button','',t);b.type='button';b.title=l;b.setAttribute('aria-label',l);b.onclick=f;return b};
+  this.bPlay=B('\u25B6 Play','Play or pause',()=>{this.touched=true;this.toggle()});this.bPlay.classList.add('go');this.bNext=B('Next step','Go on to the next step and wait there',()=>{this.touched=true;this.next()});this.bBack=B('\u21BA','From the start',()=>{this.touched=true;this.start()});
+  this.cap=el('p','','');this.cap.setAttribute('role','status');
+  root.append(this.stage,this.bar=el('div','pl-b',this.bPlay,this.bNext,this.bBack,this.cap));
+  if(!this.sc.run)this.bPlay.hidden=this.bNext.hidden=this.bBack.hidden=true;
+  this.touched=false;this.onend=null;this.box=null;this.v=null;this.keep=null;this.reset();
+  // the picture may grow but never shrinks, so the text below stays where it is
+  let w=0,h=0;new ResizeObserver(()=>requestAnimationFrame(()=>{const W=this.stage.offsetWidth,H=this.stage.offsetHeight;if(W!==w){w=W;h=0;this.stage.style.minHeight=''}else if(H>h){h=H;this.stage.style.minHeight=H+'px'}this.wires()})).observe(this.stage);
+ }
+ reset(){if(this.keep)for(const k of Object.keys(this))if(!this.keep.has(k))delete this[k];this.box=null;this.clock=0;this.read=0;this.waits=[];this.moves=[];this.ticks=[];this.links=[];this.nSay=0;this.step=null;this.busy=this.rush=false;this.queued=null;this.acts=[];
+  this.svg=null;this.state='idle';if(!this.keep)this.keep=new Set(Object.keys(this));this.stage.replaceChildren();this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');this.svg.setAttribute('class','pl-w');this.svg.setAttribute('aria-hidden','true');this.stage.append(this.svg);
+  this.sc.stage(this);this.cap.textContent=this.sc.idle||'Press Play to watch it, or Next step to go at your own pace.';this.set('idle');requestAnimationFrame(()=>this.wires())}
+ set(st){this.state=st;this.bPlay.textContent=st==='playing'?'\u275A\u275A Pause':st==='free'||st==='done'?'\u25B6 Again':'\u25B6 Play';this.root.classList.toggle('pl-hold',st==='paused')}
+ start(step){this.reset();this.step=step?0:null;this.set('playing');this.sc.run(this).then(()=>{this.set('free');if(this.sc.end)this.cap.textContent=this.sc.end;this.onend&&this.onend()})}
+ toggle(){this.state==='playing'?this.set('paused'):this.state==='paused'?(this.step=null,this.set('playing')):this.start()}
+ next(){if(this.state==='idle'||this.state==='free')return this.start(true);this.step=this.nSay;this.read=this.clock;if(this.state==='paused')this.set('playing')}
+ // ---- time: it stands still while paused or out of sight
+ tick(dt){if(!this.vis||this.state==='paused'||this.state==='idle')return;this.clock+=dt*(this.rush?14:1)*this.fast;
+  for(const m of [...this.moves]){const p=Math.min(1,(this.clock-m.t0)/m.ms),a=this.mid(m.a),b=this.mid(m.b),q=p<.5?2*p*p:1-2*(1-p)*(1-p);m.e.style.transform=`translate(${a.x+(b.x-a.x)*q}px,${a.y+(b.y-a.y)*q}px) translate(-50%,-50%)`;if(p>=1){this.moves.splice(this.moves.indexOf(m),1);m.e.remove();m.l&&m.l.classList.remove('hot');m.ok()}}
+  for(const w of [...this.waits])if(this.clock>=w.t){this.waits.splice(this.waits.indexOf(w),1);w.ok()}
+  for(const t of this.ticks)if(this.clock>=t.t){t.t=this.clock+t.ms;t.f()}}
+ wait(ms){return new Promise(ok=>this.waits.push({t:this.clock+ms,ok}))}
+ every(ms,f){this.ticks.push({ms,f,t:this.clock+ms})}
+ async say(t,ms){const left=this.read-this.clock;if(left>0)await this.wait(left);if(this.step!=null&&this.nSay>this.step){this.step=null;this.set('paused')}await this.wait(0);this.nSay++;this.cap.textContent=t;this.read=this.clock+(ms||Math.max(1700,t.length*42))}
+ note(t){this.cap.textContent=t}
+ // ---- parts of a scene
+ mid(e){const s=this.stage.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}}
+ link(a,b){const l=document.createElementNS('http://www.w3.org/2000/svg','line');this.svg.append(l);this.links.push({a,b,l});return l}
+ wires(){for(const {a,b,l} of this.links){if(!a.isConnected||!b.isConnected)continue;const p=this.mid(a),q=this.mid(b);l.setAttribute('x1',p.x);l.setAttribute('y1',p.y);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y)}}
+ send(a,b,t,c,ms=1000){const e=el('span','pl-dot'+(t?'':' s'),t||'');e.style.setProperty('--d',({ok:'#3fb950',warn:'#e3b341',bad:'#f85149',vio:'#d2a8ff'})[c]||'#58a6ff');const l=(this.links.find(x=>x.a===a&&x.b===b||x.a===b&&x.b===a)||{}).l;l&&l.classList.add('hot');const p=this.mid(a);e.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;this.stage.append(e);return new Promise(ok=>this.moves.push({a,b,e,l,ms,t0:this.clock,ok}))}
+ node(ic,name,sub,cls='',btn){const n=el(btn?'button':'div','pl-n '+cls);if(btn){n.type='button'}const b=el('b');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[ic]+'</svg>';b.append(name);const s=el('small','',sub||'');n.append(b,s);n.say=(t,c)=>{s.textContent=t;if(c!=null)n.className='pl-n '+c};return n}
+ screen(n){const s=el('div','pl-scr');n.append(s);const k=x=>{x.scrollTop=1e6};return{line:(t,c)=>{if(s.classList.contains('full')){s.className='pl-scr';s.replaceChildren()}s.append(el('i',c||'',t));while(s.children.length>6)s.firstChild.remove();k(s)},clear:()=>{s.className='pl-scr';s.replaceChildren()},full:(t,b)=>{s.className='pl-scr full';s.style.setProperty('--b',b);s.replaceChildren(t)}}}
+ grid(c,...k){const g=el('div','pl-g '+c,...k);this.stage.append(g);return g}
+ add(e){this.stage.append(e);return e}
+ // An action: a button that changes the scene. The demonstration presses the
+ // same buttons. A click during one that still runs hurries it to its end.
+ act(label,fn,can,box){const b=el('button','',label);b.type='button';const a={b,fn,can};this.acts.push(a);b.onclick=()=>{this.touched=true;if(this.busy){this.queued=a;this.rush=true;return}this.stop();this.doAct(a)};(box||this.box||(this.box=null,this.stage.lastElementChild)).append(b);return a}
+ stop(){this.waits=[];this.moves.forEach(m=>m.e.remove());this.moves=[];this.links.forEach(x=>x.l.classList.remove('hot'));this.set('free')}
+ async doAct(a){if(a.can&&!a.can())return;this.busy=true;this.fresh();await a.fn();this.busy=false;this.rush=false;this.fresh();const q=this.queued;if(q){this.queued=null;this.stop();return this.doAct(q)}}
+ async press(a){await this.wait(500);a.b.classList.add('pl-hit');await this.wait(450);a.b.classList.remove('pl-hit');await this.doAct(a);if(this.state==='free')await new Promise(()=>{})}
+ fresh(){for(const a of this.acts)a.b.disabled=!!(a.can&&!a.can())}
+}
+const later=f=>requestAnimationFrame(f);
+
+/* ===== One machine's way, for the overview ===== */
+SC.journey={title:'Follow one computer',hint:'Choose what PC-01 gets, and watch what happens.',
+ opts:[['job','PC-01 gets',[['deploy','an image'],['iso','an install from an ISO'],['diskless','a disk on the network'],['capture','captured'],['none','nothing']]]],
+ stage(s){s.pc=s.node('pc','PC-01','switched off','off');s.scr=s.screen(s.pc);s.nc=s.node('srv','NuCast','waits for machines','acc');s.lib=s.node('box','Library','images and ISOs');s.sto=s.node('disk','Storage node','disks for diskless machines');
+  s.grid('g3',s.pc,s.nc,el('div','pl-col',s.lib,s.sto));s.link(s.pc,s.nc);s.link(s.nc,s.lib);s.link(s.nc,s.sto);
+  s.bar1=el('i','acc');s.bar1.style.width='0';s.add(el('div','pl-bar',s.bar1))},
+ async run(s){const j=s.opt.job,P=async(n,ms)=>{for(let i=1;i<=n;i++){s.bar1.style.width=i/n*100+'%';await s.wait(ms/n)}};
+  if(j!=='none'){await s.say('You choose what PC-01 gets, in the browser. The job waits until the computer asks.');s.nc.say('1 job waits for PC-01','acc glow')}
+  await s.say('PC-01 is switched on. Its firmware asks the network for something to start.');s.pc.say('starting','warn');s.scr.line('Start PXE over IPv4 ...');await s.send(s.pc,s.nc,'who has a boot program?','warn');
+  await s.say('NuCast answers with its small boot program, and the program asks what this machine should do.');await s.send(s.nc,s.pc,'boot program');s.scr.line('NuCast','acc');await s.send(s.pc,s.nc,'what now?','warn',800);
+  if(j==='none'){await s.say('Nothing waits for it, so it starts from its own disk. That adds only a few seconds to a normal start.');await s.send(s.nc,s.pc,'use your own disk','ok');s.scr.full('Your system','#0b3d91');s.pc.say('runs its own system','ok glow');s.nc.say('waits for machines','acc');return}
+  if(j==='diskless'){await s.say('PC-01 is diskless: its disk is on the storage node. NuCast tells it where.');await s.send(s.nc,s.pc,'your disk is there','vio');s.scr.line('connecting the disk ...');s.link(s.pc,s.sto);s.wires();await s.send(s.pc,s.sto,'connect','vio');s.sto.say('serves the disk of PC-01','vio glow');
+   await s.say('The system starts from there as from a normal disk. NuCast is no longer in the way: the machine talks to the node directly.');for(let i=0;i<4;i++){s.bar1.style.width=(i+1)*25+'%';await s.send(s.sto,s.pc,'','vio',420)}s.scr.full('Windows','#0b3d91');s.pc.say('running, without a disk inside','ok glow');s.nc.say('sees it running','acc');return}
+  if(j==='iso'){await s.say('This job is an installer. NuCast starts it from your ISO and answers its questions.');await s.send(s.lib,s.nc,'ISO',null,700);await s.send(s.nc,s.pc,'installer and answers');s.scr.line('Installing the system ...','acc');s.pc.say('installing, nobody at the keyboard','acc');
+   await s.say('The system’s own installer does the work: partitions, files, name, network. This takes 10 to 40 minutes.');await P(16,3600);s.scr.line('done, restarting','ok')}
+  else{await s.say('The machine gets the agent: a small Linux that runs only in memory. It reads the hardware and does the work.');await s.send(s.nc,s.pc,'agent');s.scr.line('NuCast agent','acc');s.pc.say('agent runs in memory','acc');
+   if(j==='capture'){await s.say('Capture: the agent reads the used part of the disk, cuts it into pieces and sends those the Library does not have.');for(let i=1;i<=6;i++){s.bar1.style.width=i/6*100+'%';await s.send(s.pc,s.lib,'','ok',480)}s.scr.line('image complete','ok');s.lib.say('1 new image','ok glow')}
+   else{await s.say('Deploy: the image comes in small, checked pieces and is written to the disk.');for(let i=1;i<=6;i++){s.bar1.style.width=i/6*100+'%';await s.send(s.lib,s.pc,'',null,480)}s.scr.line('disk written','ok');
+    await s.say('The copy becomes a computer of its own: new name, new IDs, the drivers it lacks, its network and boot loader.');s.scr.line('name: PC-01','ok');await s.wait(500);s.scr.line('drivers, network, IDs','ok')}}
+  await s.say('It restarts, now into its own system.');s.scr.clear();s.pc.say('restarting','warn');await s.wait(700);s.scr.full(j==='capture'?'Your system':'New system','#0b3d91');
+  if(j==='capture'){s.pc.say('back at work, unchanged','ok glow');s.nc.say('job done','ok');await s.say('The machine was only read. The image can go to a hundred others now.');return}
+  await s.say('Written is not the same as working. NuCast waits until the new system answers on the network.');await s.send(s.nc,s.pc,'are you there?');await s.send(s.pc,s.nc,'yes','ok');s.pc.say('ready','ok glow');s.nc.say('job done, checked','ok glow')},
+ end:'Done. Choose another way above and compare.'};
+
+/* ===== How a machine finds NuCast ===== */
+SC.netboot={title:'The first ten seconds',hint:'Change one thing and see where the start goes.',
+ opts:[['c','Situation',[['ok','normal'],['usb','a USB card is chosen'],['off','NuCast is off'],['disk','network boot is off']]]],
+ stage(s){s.r=s.node('net','Router','gives out addresses');s.m=s.node('pc','Machine','off','off');s.scr=s.screen(s.m);const o=s.opt.c==='off';s.n=s.node('srv','NuCast',o?'switched off':'ready',o?'off':'acc');s.grid('g3',s.r,s.m,s.n);s.link(s.r,s.m);const l=s.link(s.m,s.n);if(o)l.classList.add('cut')},
+ async run(s){const c=s.opt.c;s.m.say('switched on','warn');
+  if(c==='disk'){await s.say('The firmware goes straight to the disk. Nobody asks NuCast.');s.scr.full('Old system','#4b5563');s.m.say('runs what was on its disk','warn');await s.say('Put network boot first in the firmware, or let NuCast put its start file on the disk. Then the machine asks at every start.');s.m.say('start file on the disk','ok');s.scr.clear();await s.send(s.m,s.n,'is there a job?','ok');return}
+  await s.say('The firmware shouts into the network: I need an address, and who has a boot program?');s.scr.line('PXE: DHCP ...');await Promise.all([s.send(s.m,s.r,'address?','warn'),s.send(s.m,s.n,'boot program?','warn')]);
+  await s.say('The router answers the first question, as always. Nothing is changed on the router.');await s.send(s.r,s.m,'your address','ok');s.scr.line('address: ok','ok');
+  if(c==='off'){await s.say('The second question stays without an answer. After a short wait the firmware goes on to the next entry: the disk.');s.scr.line('no boot program','warn');await s.wait(900);s.scr.full('Own system','#0b3d91');s.m.say('works as always','ok glow');return}
+  await s.say('NuCast answers only the second one (proxyDHCP). It never gives out an address, so it cannot get in the router’s way.');await s.send(s.n,s.m,'boot program: here');
+  await s.say('The machine fetches the small program iPXE over TFTP, the old protocol that every firmware knows.');await s.send(s.n,s.m,'iPXE');s.scr.line('iPXE started','acc');
+  if(c==='usb'){await s.say('NuCast knows that you chose the USB card for this machine, and tells iPXE to go on through that one.');await s.send(s.n,s.m,'use the USB card','vio');s.scr.line('USB card: link up','acc');await s.send(s.m,s.r,'address?','warn',700);await s.send(s.r,s.m,'your address','ok',700)}
+  await s.say('From here everything runs over HTTP, which is much faster: what should I do now?');await s.send(s.m,s.n,'what now?','warn');await s.send(s.n,s.m,'script for this machine');s.scr.line('job: deploy','ok');s.m.say('does what you chose','ok glow')}};
+
+/* ===== Start file ===== */
+SC.startfile={title:'What the start file decides',hint:'Flip the three switches.',idle:'',
+ stage(s){s.v=s.v||{cable:true,nc:true,job:false};s.sw=el('div','pl-a');s.sw.style.margin='0 0 14px';s.add(s.sw);
+  s.path=el('div','pl-g g4');s.st=['Power on','Start file','Asks NuCast','Result'].map((t,i)=>s.node(['pc','disk','srv','box'][i],t,''));s.path.append(...s.st);s.add(s.path);for(let i=0;i<3;i++)s.link(s.st[i],s.st[i+1]);
+  s.box=s.sw;for(const [k,a,b] of [['cable','Cable: in','Cable: out'],['nc','NuCast: on','NuCast: off'],['job','Job waits: yes','Job waits: no']]){const x=s.act('',()=>{s.v[k]=!s.v[k];s.show()});x.b.dataset.k=k;x.t=[a,b]}s.box=null;
+  s.show=()=>{const v=s.v;s.acts.forEach(a=>{const on=v[a.b.dataset.k];a.b.textContent=a.t[on?0:1];a.b.classList.toggle('on',on);a.b.setAttribute('aria-pressed',on)});
+  s.st[0].say('the firmware starts the disk, as usual','ok');const ask=v.cable&&v.nc;s.st[1].say(v.cable?'finds a card with a cable':'no card with a cable','ok '+(v.cable?'':'warn'));s.st[2].say(!v.cable?'not reached':!v.nc?'no answer':v.job?'there is a job':'nothing to do',ask?'acc':'off');
+  s.st[3].say(ask&&v.job?'the job runs':'the installed system starts',ask&&v.job?'acc glow':'ok glow');
+  s.note(ask?(v.job?'NuCast has work for this machine, so the agent starts. Afterwards the start file is put back on the disk.':'No job: the installed system starts right away.'):v.cable?'A network is there, but NuCast does not answer. After about 20 seconds the installed system starts by itself.':'No cable. After about 10 seconds the installed system starts by itself. The machine is never stuck.')};
+  s.show()}};
+
+/* ===== Is it really that machine? ===== */
+SC.identity={title:'Try to cheat',hint:'Someone else claims to be PC-01.',opts:[['who','Who asks',[['real','the real PC-01'],['fake','a stranger']]]],
+ stage(s){const f=s.opt.who==='fake';s.m=s.node(f?'man':'pc',f?'Stranger':'PC-01',f?'another network card':'its own network card',f?'bad':'ok');s.scr=s.screen(s.m);s.n=s.node('srv','NuCast','a job for PC-01 waits','acc');s.grid('g2',s.m,s.n);s.link(s.m,s.n);const c=el('div','pl-chk');s.k=['The claim: I am PC-01','Which card really sent it?','One-time value shown','Work handed out'].map(t=>{const d=el('div','',t);c.append(d);return d});s.add(c)},
+ async run(s){const f=s.opt.who==='fake';await s.say('A boot request carries no password. Anyone could write "I am PC-01" into it.');await s.send(s.m,s.n,'I am PC-01',f?'bad':'warn');s.k[0].className='on';
+  await s.say('So NuCast does not trust the text. It looks up which network card really sent the request.');s.n.say('checks the card','acc glow');await s.wait(900);
+  if(f){s.k[1].className='no';s.n.say('refused, written to the log','bad glow');await s.send(s.n,s.m,'refused','bad');s.scr.line('refused','bad');await s.say('The card does not match. No job starts, no disk is erased, and no answer file with a password leaves NuCast.');return}
+  s.k[1].className='on';await s.say('The card matches. The boot script carries a value that works once.');await s.send(s.n,s.m,'script + one-time value','ok');s.scr.line('agent started','acc');await s.send(s.m,s.n,'here is the value','ok');s.k[2].className='on';
+  await s.say('The agent shows the value, and only now it gets its work.');await s.send(s.n,s.m,'your job','ok');s.k[3].className='on';s.scr.line('deploy ...','ok');s.n.say('job runs','ok')}};
+
+/* ===== Chunks ===== */
+const CA='a1 b7 c4 d9 e2 f0 a8 b3'.split(' ');
+SC.chunks={title:'Store the same piece only once',hint:'Capture, change, delete. Click any piece to see who uses it.',
+ stage(s){s.im=[];s.hold=[];s.n=0;s.bad=null;s.pick=null;s.list=s.add(el('div'));s.k=s.add(el('div','pl-k'));s.add(el('div','pl-a'));
+  const cap=(name,parts)=>async()=>{const im={name:name(),p:parts()};s.im.push({...im,p:[]});const me=s.im.at(-1);let nu=0;for(const x of im.p){me.p.push(x);if(!s.hold.includes(x)){s.hold.push(x);nu++;s.now=x}else s.now=null;s.draw();await s.wait(170)}s.now=null;s.draw();s.note(`${im.name}: ${im.p.length} pieces read, ${nu} stored. ${nu?'':'Nothing new had to be stored. '}The rest was already there.`)};
+  s.a1=s.act('Capture PC-01',cap(()=>'PC-01',()=>CA),()=>!s.im.some(i=>i.name==='PC-01'));
+  s.a2=s.act('Capture PC-02, nearly the same',cap(()=>'PC-02',()=>CA.map((x,i)=>i===2?'f3':i===6?'d5':x)),()=>!s.im.some(i=>i.name==='PC-02'));
+  s.a3=s.act('Change a file and capture again',cap(()=>'PC-01, version '+(++s.n+1),()=>{const p=[...(s.im.filter(i=>i.name.startsWith('PC-01')).at(-1)||{p:CA}).p];p[(s.n*3+4)%8]='n'+s.n;return p}),()=>s.im.some(i=>i.name.startsWith('PC-01'))&&s.im.length<5);
+  s.a4=s.act('Delete the oldest image',async()=>{const o=s.im.shift(),free=s.hold.filter(x=>!s.im.some(i=>i.p.includes(x)));s.draw();s.note(`${o.name} is deleted. ${free.length} of its pieces are used by nobody else.`);await s.wait(1300);s.hold=s.hold.filter(x=>!free.includes(x));if(free.includes(s.bad))s.bad=null;s.draw();s.note(`The clean-up in the background gave back ${free.length} pieces. The other images are complete.`)},()=>s.im.length>0);
+  s.a5=s.act('Damage a piece',async()=>{s.bad=s.hold[1];s.draw();s.note(`The content of ${s.bad} no longer matches its name. NuCast notices that and never writes the piece to a machine.`)},()=>s.hold.length>1&&!s.bad);
+  s.draw=()=>{const C=(x,big)=>{const c=cell(x,(x===s.now?'new ':'')+(s.pick?(x===s.pick?'pick ':'low '):'')+(x===s.bad?'hurt ':''),'button');c.type='button';c.title='Which images use '+x+'?';c.onclick=()=>{s.pick=s.pick===x?null:x;s.draw();if(s.pick){const u=s.im.filter(i=>i.p.includes(x));s.note(`Piece ${x} is stored once and used by ${u.length} image${u.length===1?'':'s'}: ${u.map(i=>i.name).join(', ')||'none'}.`)}};return c};
+   const row=(t,p,x)=>el('div','pl-r',el('b','',t),el('div','pl-cs',...p.map(C)),el('small','',x));
+   s.list.replaceChildren(...s.im.map(i=>row(i.name,i.p,i.p.length+' pieces')),row('On the drive',s.hold,s.hold.length+' pieces'));if(!s.hold.length)s.list.lastChild.children[1].append(el('small','','empty'));
+   const o=s.im.reduce((n,i)=>n+i.p.length,0);s.k.replaceChildren(el('span','','In all images ',el('b','',String(o))),el('span','','Really stored ',el('b','',String(s.hold.length))),el('span','','Saved ',el('b','',o?Math.round((1-s.hold.length/o)*100)+' %':'0 %')));s.fresh()};s.draw()},
+ async run(s){await s.say('An image is cut into small pieces. Each one is named after its content.');await s.press(s.a1);await s.say('PC-02 has nearly the same system. Watch what really has to be stored.',2600);await s.press(s.a2);await s.wait(2200);await s.press(s.a3);await s.wait(2200);await s.press(s.a4);await s.wait(2600)},
+ end:'Your turn: click a piece, damage one, or capture more.'};
+
+/* ===== Capture ===== */
+SC.capture={title:'From a running computer to an image',hint:'Pull the plug halfway and see what is left.',
+ stage(s){s.cut=false;s.m=s.node('pc','PC-01','running','ok');s.d=el('div','pl-cs');s.m.append(s.d);s.p='a1 b7 - c4 - d9 e2 - f0 - a8 -'.split(' ').map(x=>x==='-'?'':x);s.p.forEach(x=>s.d.append(cell(x)));s.st=s.node('disk','Staging drive','fast, optional');s.sd=el('div','pl-cs');s.st.append(s.sd);s.l=s.node('box','Library','');s.ld=el('div','pl-cs');s.l.append(s.ld);s.grid('g3',s.m,s.st,s.l);s.link(s.m,s.st);s.link(s.st,s.l);s.l.say('no image of PC-01');s.add(el('div','pl-a'));s.x=s.act('Pull the plug',()=>{},()=>s.state==='playing'&&s.mid1);s.x.b.onclick=()=>{s.cut=true;s.touched=true}},
+ async run(s){await s.say('The system must not run while its disk is read. PC-01 restarts into the agent, which lives in memory.');s.m.say('agent runs','acc');
+  await s.say('Only used blocks are read. Empty space (the hollow boxes) is skipped.');s.mid1=true;s.fresh();
+  for(let i=0;i<s.p.length;i++){const c=s.d.children[i];if(s.cut){s.mid1=false;s.fresh();s.m.say('no power','bad');s.d.querySelectorAll('i').forEach(x=>x.classList.remove('low'));await s.say('Cut off in the middle. The Library shows nothing: an image is published only when everything has arrived. PC-01 was only read, so its disk is as before.');s.sd.replaceChildren();s.m.say('starts its own system','ok');return}
+   c.classList.add('low');if(!s.p[i]){await s.wait(140);continue}await s.send(s.m,s.st,'',null,430);s.sd.append(cell(s.p[i]))}
+  s.mid1=false;s.fresh();await s.say('Everything has arrived. Now the image is published, and the pieces move on to the big drive.');for(const x of s.p.filter(Boolean)){s.sd.firstChild.remove();await s.send(s.st,s.l,'','ok',230);s.ld.append(cell(x))}s.l.say('image of PC-01, complete','ok glow');s.d.querySelectorAll('i').forEach(x=>x.classList.remove('low'));s.m.say('back at work, unchanged','ok glow')}};
+
+/* ===== Deploy ===== */
+SC.deploy={title:'Write only what is missing',hint:'What is on the disk already decides how much has to travel.',
+ opts:[['on','On the disk now',[['old','last month’s image'],['none','nothing'],['same','the same image'],['other','another system']]],['size','Target disk',[['60','60 GB'],['32','32 GB'],['12','12 GB']]]],
+ stage(s){s.cut=false;s.I=['a1','b7','f3','d9','e2','c8','a4','b0','k2','d1'];const O={old:['a1','b7','x5','d9','e2','c8','y7','b0','k2','d1'],none:Array(10).fill(''),same:s.I,other:['p1','p2','p3','e2','p5','p6','p7','p8','p9','p0']}[s.opt.on];
+  s.lib=s.node('box','Image','17 GB of data, from a 60 GB disk');s.ic=s.I.map(x=>cell(x));s.lib.append(el('div','pl-cs',...s.ic));s.m=s.node('pc','PC-07',s.opt.size+' GB disk');s.dc=O.map(x=>cell(x));s.O=O;s.m.append(el('div','pl-cs',...s.dc));s.grid('g2',s.lib,s.m);s.link(s.lib,s.m);
+  s.pb=el('div','pl-bar');s.add(s.pb);const c=el('div','pl-chk');s.k=['Disk big enough','Partitions fit this disk','Missing pieces written','Name and IDs of its own','Missing drivers added','Network and boot loader','New system answers'].map(t=>{const d=el('div','',t);c.append(d);return d});s.add(c);s.add(el('div','pl-a'));s.x=s.act('Cut the network',()=>{},()=>s.state==='playing'&&s.copy);s.x.b.onclick=()=>{s.cut=true;s.touched=true}},
+ async run(s){const z=+s.opt.size,on=(i,c='on')=>s.k[i].className=c;
+  if(z<17){await s.say('First the question whether it can work at all: 17 GB of data do not fit on a 12 GB disk.');on(0,'no');s.m.say('nothing was erased','ok');await s.say('NuCast refuses before anything starts, and says why. The disk stays as it is.');return}
+  await s.say('17 GB of data fit. '+(z<60?'The disk is smaller than the original one, so the partitions are made to fit.':'The partitions are made to fit this disk.'));on(0);const a=el('i','acc'),b=el('i','e');a.style.width=17/z*100+'%';b.style.width='auto';s.pb.replaceChildren(a,b);s.pb.title='17 GB of '+z+' GB used';on(1);
+  await s.say('The agent looks at what the disk already holds, piece by piece.');const miss=[];for(let i=0;i<10;i++){const eq=s.O[i]===s.I[i]&&s.O[i];s.ic[i].classList.toggle('low',!!eq);s.dc[i].classList.add(eq?'pick':'low');await s.wait(130);s.dc[i].classList.remove('pick');if(!eq)miss.push(i)}
+  await s.say(miss.length?`${miss.length} of 10 pieces are missing. Only those travel, and each one is checked against its name.`:'Everything is there already. Nothing has to travel.');s.copy=true;s.fresh();
+  for(const i of miss){if(s.cut){s.cut=false;s.links[0].l.classList.add('cut');s.m.say('no connection','bad');await s.say('The connection is gone. NuCast tries again by itself after 2 minutes, and once more after 10. What has arrived is not sent twice.');s.links[0].l.classList.remove('cut');s.m.say('goes on','acc')}
+   await s.send(s.lib,s.m,'',null,miss.length>5?330:620);const c=cell(s.I[i],'new');s.dc[i].replaceWith(c);s.dc[i]=c;s.ic[i].classList.add('low')}
+  s.copy=false;s.fresh();on(2);s.dc.forEach(c=>c.classList.remove('low','new'));await s.say('Now the copy becomes a computer of its own.');for(const i of [3,4,5]){on(i);await s.wait(650)}
+  await s.say('It restarts, and NuCast waits until the new system answers.');s.m.say('starting','warn');await s.wait(1200);await s.send(s.m,s.lib,'here I am','ok');on(6);s.m.say('ready','ok glow')},
+ end:'Try “the same image” or a disk that is too small.'};
+
+/* ===== Undo ===== */
+SC.undo={title:'A deploy you regret',hint:'With and without a restore point.',opts:[['rp','Restore point',[['y','ticked'],['n','not ticked']]]],
+ stage(s){s.m=s.node('pc','PC-04','works fine','ok');s.c=el('div','pl-cs');s.m.append(s.c);s.old=['a1','b7','c4','d9','e2','f0'];s.put=l=>s.c.replaceChildren(...l.map(x=>cell(x)));s.put(s.old);s.l=s.node('box','Library','no restore point');s.lc=el('div','pl-cs');s.l.append(s.lc);s.grid('g2',s.m,s.l);s.link(s.m,s.l);s.add(el('div','pl-a'));s.u=s.act('Undo',async()=>{if(!s.rp){s.note('There is no restore point, so there is nothing to go back to. Tick it next time.');return}s.used=true;s.note('The old disk comes back, piece by piece.');for(let i=0;i<6;i++){await s.send(s.l,s.m,'','ok',300);s.c.children[i].replaceWith(cell(s.old[i]))}s.m.say('as before','ok glow');s.note('PC-04 is as it was. Nothing on it was lost.')},()=>s.risk&&!s.used);s.fresh()},
+ async run(s){if(s.opt.rp==='y'){await s.say('Restore point is ticked: before the job, the disk is captured. If that fails, the job does not run.');for(const x of s.old){await s.send(s.m,s.l,'','ok',260);s.lc.append(cell(x))}s.l.say('restore point of PC-04','ok');s.rp=true}else await s.say('No restore point. The job goes straight ahead.');
+  await s.say('The new system is written over the old one.');for(let i=0;i<6;i++){s.c.children[i].replaceWith(cell('z'+i));await s.wait(170)}s.m.say('new system, but a program is missing','warn');s.risk=true;s.fresh();await s.say('You are not happy with it. What now?');await s.press(s.u)}};
+
+/* ===== What runs on which machine ===== */
+SC.support={title:'Put a computer together',hint:'Change a part, and the answers change at once. Click a system for the reasons.',
+ opts:[['cpu','Processor',[['3','new'],['2','from 2012'],['1','from 2007']]],['ram','Memory',[['16','16 GB'],['4','4 GB'],['1','1 GB']]],['disk','Disk',[['256','256 GB'],['40','40 GB'],['16','16 GB']]],['ctl','Disk controller',[['std','SATA or NVMe'],['raid','old RAID card']]],['net','Network card',[['in','built in'],['usb','USB 2.5G']]],['way','Way',[['image','image'],['setup','Windows Setup / ISO'],['diskless','diskless']]]],
+ stage(s){s.sel='Windows 11';s.g=s.add(el('div','pl-p'));s.w=s.add(el('ul','pl-l'));s.add(el('small','','A simplified model with example parts. NuCast itself reads the drivers out of each ISO, and a system that already ran on a machine counts more than any list.')).style.color='#9aa4b2';
+  s.judge=o=>{const v=s.opt,l=[],add=(k,t)=>l.push([k,t]),setup=v.way==='setup',cpu=+v.cpu,ram=+v.ram,disk=+v.disk;
+   if(cpu<o.cpu)add('No',o.cpuT||`it is built for processors of level x86-64-v${o.cpu}, and this one is level ${cpu}`);
+   if(ram*1.125<o.ram)add('No',`it needs ${o.ram} GB of memory`);else if(ram<o.good)add('Unsure',`it starts, but should have ${o.good} GB of memory`);
+   const need=setup&&o.win?32:o.disk;if(v.way!=='diskless'&&disk<need)add('No',`it needs a disk of ${need} GB`);
+   if(v.way!=='diskless'&&v.ctl==='raid'){if(o.raid==='help')add('With help','NuCast adds the driver of the disk controller from your driver folder');else if(o.raid==='no')add('Needs change','it no longer has a driver for this old controller: add one, or tick “try anyway”')}
+   if(v.net==='usb'){if(o.usb==='help')add(v.way==='diskless'?'Needs change':'With help',v.way==='diskless'?'it has no driver for this card, and a diskless system needs the card from the first second':'NuCast adds the driver of the network card from your driver folder');else if(o.usb==='no')add('Needs change','it has no driver for this USB card: use the built-in one, or add a driver')}
+   if(o.n==='VMware ESXi 8'&&v.way==='diskless')add('No','ESXi is not offered diskless: it runs from its own disk');
+   if(setup&&o.n==='Windows 11'&&(cpu<3||disk<64||ram<4))add('With help','Setup would refuse this machine: with “skip Windows 11’s checks” it installs');return l};
+  s.O=[{n:'Windows 11',win:1,cpu:2,cpuT:'it stops at once on a processor without SSE4.2 and POPCNT',ram:2,good:4,disk:20,raid:'help'},{n:'Windows Server 2022',win:1,cpu:1,ram:1,good:2,disk:20,raid:'help'},{n:'Windows Server 2012 R2',win:1,cpu:1,ram:1,good:2,disk:20,usb:'help'},{n:'Debian 13',cpu:1,ram:.5,good:1,disk:10},{n:'Rocky Linux 9',cpu:2,ram:1,good:2,disk:10,raid:'no'},{n:'Rocky Linux 10',cpu:3,ram:1,good:2,disk:10,raid:'no'},{n:'FreeBSD 15',cpu:1,ram:.5,good:1,disk:10},{n:'VMware ESXi 8',cpu:2,cpuT:'it stops at its processor check',ram:4,good:8,disk:32,raid:'no',usb:'no'}];
+  s.show=()=>{const R=['Likely','With help','Unsure','Needs change','No'],K={Likely:'ok','With help':'acc',Unsure:'warn','Needs change':'warn',No:'bad'};
+   s.g.replaceChildren(...s.O.map(o=>{const l=s.judge(o),a=l.reduce((m,x)=>R.indexOf(x[0])>R.indexOf(m)?x[0]:m,'Likely'),b=s.node('box',o.n,'',K[a]+(o.n===s.sel?' glow':''),true);b.lastChild.replaceWith(el('span','pl-tag '+K[a],a));b.onclick=()=>{s.sel=o.n;s.show()};if(o.n===s.sel){s.w.replaceChildren(...(l.length?l:[['Likely','everything it needs is in the system itself']]).map(x=>{const li=el('li','',el('b','',x[0]+': '),x[1]);li.style.setProperty('--c','var(--'+K[x[0]]+')');return li}));s.note(`${o.n}: ${a}.${a==='No'?' NuCast refuses the job before anything is erased.':''}`)}return b}))};s.show()},
+ live(s){s.show()}};
+
+/* ===== Diskless ===== */
+SC.diskless={title:'Switch things off while computers work',hint:'Click a store, NuCast or the voter to cut its power.',
+ opts:[['kind','Storage',[['pair','two mirrored nodes'],['one','one node']]]],
+ stage(s){const two=s.opt.kind==='pair';s.up={A:true,B:two,N:true,V:two};s.cur='A';s.new=['A','B'];s.ok=true;s.why='';s.job={};
+  const mk=(k,i,n)=>{const e=s.node(i,n,'','ok',true);e.title='Switch it off or on';e.onclick=()=>{s.touched=true;s.flip(k)};return e};
+  s.e={A:mk('A','disk',two?'Node A':'Storage node'),N:mk('N','srv','NuCast')};if(two){s.e.B=mk('B','disk','Node B');s.e.V=mk('V','key','Voter')}
+  s.grid(two?'g4':'g2',...(two?[s.e.A,s.e.B,s.e.V,s.e.N]:[s.e.A,s.e.N]));s.p=[1,2,3].map(i=>{const n=s.node('pc','PC-0'+i,'running from the network','ok');n.k='run';return n});s.grid('g3',...s.p);
+  for(const p of s.p){s.link(p,s.e.A);if(two)s.link(p,s.e.B)}if(two)s.link(s.e.A,s.e.B);s.add(el('div','pl-a'));
+  s.a1=s.act('Cut Node A',()=>s.flip('A'));s.a2=s.act('Restart PC-02',async()=>{const p=s.p[1];p.k='boot';s.draw();s.note(s.up.N?'PC-02 restarts. NuCast tells it where its disk is.':'NuCast is off, so the node itself starts PC-02: “Diskless start without NuCast”.');await s.wait(700);if(s.ok)await s.send(s.up.N?s.e.N:s.e[s.cur],p,'your disk is there','vio');await s.wait(700);p.k='run';s.draw()},()=>s.p[1].k==='run');
+  s.other=x=>x==='A'?'B':'A';
+  s.draw=()=>{const t={A:[],B:[]};for(const k of two?['A','B']:['A']){const e=s.e[k];if(!s.up[k])e.say('switched off','off');else if(k===s.cur&&s.ok)e.say('serves the disks','vio glow');else if(!s.new.includes(k))e.say(s.job.sync?'catching up':'holds older data','warn');else e.say(s.ok?'has the same data, ready':'waits','ok')}
+   s.e.N.say(s.up.N?'ready':'switched off',s.up.N?'acc':'off');if(two)s.e.V.say(s.up.V?'decides who serves':'switched off',s.up.V?'ok':'off');
+   for(const p of s.p)p.k==='boot'?p.say('starting','warn'):s.ok?p.say('working','ok'):p.say('paused, waits for its disk','warn');s.a1.b.textContent=(s.up.A?'Cut ':'Switch on ')+(two?'Node A':'the node');
+   for(const x of s.links)x.l.classList.toggle('cut',[...'AB'].some(k=>!s.up[k]&&(x.a===s.e[k]||x.b===s.e[k])))};
+  s.decide=()=>{const id=s.turn=(s.turn||0)+1,soon=(ms,f)=>{const g=s.stage.firstChild;s.wait(ms).then(()=>{if(id===s.turn&&g===s.stage.firstChild){f();s.draw()}})};s.job={};
+   if(!two){s.ok=s.up.A;s.why=s.ok?'The node is back. The computers go on where they stopped; no confirmed write is lost.':'The only node is off. The computers pause, for up to an hour, and go on when it is back.';return}
+   const c=s.cur,o=s.other(c);
+   if(s.up[c]){if(s.up[o]){s.ok=true;if(!s.new.includes(o)){s.job={sync:1};s.why=`Node ${o} is back. It first fetches everything it missed, and may not serve before that.`;soon(3200,()=>{s.new=['A','B'];s.job={};s.note('Both nodes hold the same data again.')})}else s.why='Both nodes hold the same data. Every write is confirmed only when both have it.'}
+    else if(s.new.length===1)s.ok=true;else if(s.up.V){s.ok=false;s.why=`Node ${o} is gone. Writes wait a moment until the voter has noted that Node ${c} goes on alone (4 seconds in the lab).`;soon(1200,()=>{s.ok=true;s.new=[c];s.note(`Node ${c} goes on alone. The computers noticed almost nothing.`)})}
+    else{s.ok=false;s.why='The voter is off too, so nobody can note who has the newest data. Writes wait. Nothing is lost.'}return}
+   s.ok=false;if(!s.up[o]){s.why='Both nodes are off. The computers wait.';return}
+   if(!s.new.includes(o)){s.why=`Node ${o} is on, but it holds older data, so it refuses to serve. The computers wait for Node ${c}.`;return}
+   if(!s.up.V){s.why='Without the voter, the second node may not take over: the first one might still be running somewhere. The computers wait.';return}
+   s.why=`Node ${c} is gone. The computers pause while Node ${o} takes over (4 to 20 seconds in the lab).`;soon(2600,()=>{s.cur=o;s.new=[o];s.ok=true;s.note(`Node ${o} serves now, under the same address. The computers go on where they were.`)})};
+  s.flip=k=>{s.up[k]=!s.up[k];if(k==='N')s.why=s.up.N?'NuCast is back. It never carried the data, so nothing had stopped.':'NuCast is off. The computers go on: they talk to the storage node directly.';else{const had=s.ok;s.decide();if(k==='V'&&s.ok&&had)s.why=s.up.V?'The voter is back.':'The voter is off. Nothing changes as long as both nodes run.'}s.note(s.why);if(s.state==='idle')s.set('free');s.draw()};
+  let n=0;s.every(520,()=>{if(!s.ok)return;const p=s.p[n++%3];if(p.k!=='run')return;const w=n%4===0,srv=s.e[s.cur];if(w){s.send(p,srv,'','warn',420);if(two&&s.up[s.other(s.cur)])s.send(srv,s.e[s.other(s.cur)],'','warn',520)}else s.send(srv,p,'','vio',420)});s.draw()},
+ async run(s){const two=s.opt.kind==='pair';await s.say('Three computers without a disk of their own. Violet: they read. Yellow: they write'+(two?', and both nodes get every write.':'.'),3600);
+  await s.say('What if NuCast itself stops?',900);s.flip('N');await s.wait(3600);s.flip('N');await s.wait(1500);
+  await s.say(two?'Now the node that serves the disks loses its power.':'Now the storage node loses its power.',900);await s.press(s.a1);await s.wait(6500);await s.press(s.a1);await s.wait(5600)},
+ end:'Your turn: click any box to switch it off or on. Try two at once.'};
+
+/* ===== Where new disks go ===== */
+SC.nodes={title:'Fill the storage nodes evenly',hint:'Add disks, empty a node, even them out.',
+ stage(s){s.N=[['Node A',300],['Node B',300],['Node C',150]].map(([n,g],i)=>({n,g,d:i?[]:[['PC-01',60],['PC-02',45],['PC-03',45]]}));s.c=3;s.t=s.add(el('div'));s.add(el('div','pl-a'));const use=n=>n.d.reduce((a,x)=>a+x[1],0);
+  s.draw=(hot)=>{s.t.replaceChildren(...s.N.map(n=>{const b=el('div','pl-bar');b.style.height='26px';for(const [m,g] of n.d){const i=el('i',m===hot?'ok':'vio',m);i.style.cssText=`width:${g/n.g*100}%;font:600 11px/26px "Segoe UI",sans-serif;color:#0b0e12;text-align:center;overflow:hidden;border-right:1px solid #0b0e12`;b.append(i)}n.e=el('div','pl-r',el('b','',n.n,el('small','',' '+n.g+' GB')),b,el('small','',Math.round(use(n)/n.g*100)+' % full'));return n.e}));s.fresh()};
+  const best=(g,not)=>s.N.filter(n=>n!==not&&use(n)+g<=n.g*.9).sort((a,b)=>(use(a)+g)/a.g-(use(b)+g)/b.g)[0];
+  const mv=async(from,x,to)=>{s.note(`${x[0]} moves from ${from.n} to ${to.n}: copied while it works, then one short restart.`);await s.send(from.e,to.e,x[0],'vio',900);from.d.splice(from.d.indexOf(x),1);to.d.push(x);s.draw(x[0]);await s.wait(700)};
+  s.a1=s.act('+ New disk',async()=>{const g=[30,45,60][s.c%3],m='PC-'+String(++s.c).padStart(2,'0'),n=best(g);n.d.push([m,g]);s.draw(m);s.note(`${m} needs ${g} GB. It goes to ${n.n}, which is the emptiest one with this disk on it.`)},()=>!!best(60));
+  s.a2=s.act('Even out',async()=>{let k=0;for(;k<6;k++){const l=[...s.N].sort((a,b)=>use(b)/b.g-use(a)/a.g),f=l[0],t=l[2],d=use(f)/f.g-use(t)/t.g;const x=[...f.d].sort((a,b)=>a[1]-b[1]).find(x=>Math.abs((use(f)-x[1])/f.g-(use(t)+x[1])/t.g)<d-.02);if(!x)break;await mv(f,x,t)}s.note(k?`${k} disk${k>1?'s':''} moved. It moves only as many as it takes.`:'They are about equally full already. Nothing has to move.')},()=>s.N.some(n=>n.d.length));
+  s.a3=s.act('Empty Node B',async()=>{const f=s.N[1];for(const x of [...f.d]){const t=best(x[1],f);if(!t){s.note(`${x[0]} has to stay: no other node has room for it.`);return}await mv(f,x,t)}s.note('Node B is empty and can be repaired or replaced.')},()=>s.N[1].d.length>0);s.draw()},
+ async run(s){await s.say('Everything sits on Node A. A new disk goes where it is emptiest.');for(let i=0;i<3;i++){await s.press(s.a1);await s.wait(1500)}await s.say('Disks that exist never move by themselves. You decide when.');await s.press(s.a2);await s.wait(1800);await s.press(s.a3);await s.wait(1500)}};
+
+/* ===== Golden images ===== */
+SC.golden={title:'Change it once, give it to all',hint:'Walk through maintenance, publish, update and back.',
+ stage(s){s.vs=[1];s.cur=1;s.open=0;s.edit=0;s.pcs=[1,2,3,4,5,6].map(i=>({n:'PC-0'+i,v:1}));s.t=s.add(el('div','pl-box'));s.g=s.add(el('div','pl-p'));s.g.style.marginTop='10px';s.add(el('div','pl-a'));
+  s.draw=()=>{s.t.replaceChildren(el('b','','Golden image “Office”  '),...s.vs.flatMap(v=>[el('span','pl-tag '+(v===s.cur?'ok':''),'v'+v+(v===s.cur?' current':'')),' ']));s.g.replaceChildren(...s.pcs.map((p,i)=>{const o=i===0&&s.open;return p.e=s.node('pc',p.n,o?(s.edit?'changed, not published':'open for maintenance'):p.b?'restarting':'runs v'+p.v+(p.v!==s.cur?', not the current one':''),o?'warn glow':p.b?'acc':p.v===s.cur?'ok':'')}));s.fresh()};
+  s.a1=s.act('Open PC-01 for maintenance',()=>{s.open=1;s.draw();s.note('Its disk gets a save point first. The others work on.')},()=>!s.open&&s.vs.length<5);
+  s.a2=s.act('Install a program',()=>{s.edit=1;s.draw();s.note('Work on PC-01 as on any computer: programs, updates, settings.')},()=>s.open&&!s.edit);
+  s.a3=s.act('Publish',()=>{const v=s.vs.at(-1)+1;s.vs.push(v);s.cur=v;s.open=s.edit=0;s.pcs[0].v=v;s.draw();s.note(`The disk of PC-01 is version ${v} now. The others still run what they had.`)},()=>s.open&&s.edit);
+  s.a4=s.act('Discard',()=>{s.open=s.edit=0;s.draw();s.note('PC-01 is back at its save point. Nobody else noticed anything.')},()=>!!s.open);
+  s.a5=s.act('Update the others',async()=>{s.note('Each one gets a new disk made from the current version. That takes about a second per computer, plus its restart.');for(const p of s.pcs)if(p.v!==s.cur){p.b=1;s.draw();await s.wait(420);p.b=0;p.v=s.cur;s.draw()}s.note('All run the same version. What was saved on the old disks is not carried over, so keep personal files on a server.')},()=>!s.open&&s.pcs.some(p=>p.v!==s.cur));
+  s.a6=s.act('Back to the version before',()=>{s.cur=s.vs[s.vs.indexOf(s.cur)-1];s.draw();s.note(`v${s.cur} is the current one again. Update the others to bring them back.`)},()=>!s.open&&s.vs.indexOf(s.cur)>0);s.draw()},
+ async run(s){await s.say('Six computers run from one image. You want to add a program to all of them.');for(const a of [s.a1,s.a2,s.a3,s.a5]){await s.press(a);await s.wait(2300)}await s.say('The new version makes trouble? Go back.',1200);await s.press(s.a6);await s.wait(1800);await s.press(s.a5)}};
+
+/* ===== The queue ===== */
+SC.queue={title:'Jobs, lanes and reasons',hint:'Add work, change a limit, cut a cable.',
+ stage(s){s.L={Deploy:3,Capture:2,Restart:50};s.J=[];s.id=0;s.done=0;s.lan=s.add(el('div','pl-p'));s.q=s.add(el('ul','pl-l'));s.k=s.add(el('div','pl-k'));s.add(el('div','pl-a'));const M=['PC-01','PC-02','PC-03','PC-04','PC-05','PC-06','PC-07','PC-08'],T={Deploy:9000,Capture:7000,Restart:2200};let mi=0;
+  s.why=j=>{if(j.again>s.clock)return 'The connection broke. It is tried again after 2 minutes (here: a few seconds).';if(s.J.some(x=>x.m===j.m&&(x.run||x.id<j.id)&&x!==j))return `${j.m} has another job first. A machine does its jobs one after the other.`;const r=s.J.filter(x=>x.run&&x.t===j.t).length;if(!s.L[j.t])return `${j.t} is switched off. Raise the limit to go on.`;if(r>=s.L[j.t])return `All ${s.L[j.t]} places for this kind of work are taken. It starts when one is free.`;return ''};
+  s.addJob=(t,m)=>{s.J.push({id:++s.id,t,m:m||M[mi++%8],p:0,again:0});s.draw()};
+  s.draw=()=>{const C={Deploy:'acc',Capture:'ok',Restart:'warn'};s.lan.replaceChildren(...Object.keys(s.L).map(t=>{const r=s.J.filter(j=>j.run&&j.t===t),b=el('div','pl-box',el('h4','',`${t}: ${r.length} of ${s.L[t]||'off'}`));for(const j of r){const i=el('i',C[t]);i.style.width=j.p*100+'%';b.append(el('small','',j.m),el('div','pl-bar',i))}if(!r.length)b.append(el('small','','free'));return b}));
+   const w=s.J.filter(j=>!j.run);s.q.replaceChildren(...w.slice(0,5).map(j=>el('li','',el('b','',`${j.t} ${j.m}`),el('small','',s.why(j)||'starts now'))));if(w.length>5)s.q.append(el('li','',`and ${w.length-5} more`));s.k.replaceChildren(el('span','','Waiting ',el('b','',String(w.length))),el('span','','Running ',el('b','',String(s.J.length-w.length))),el('span','','Finished ',el('b','',String(s.done))));s.fresh()};
+  s.a1=s.act('+ Deploy',()=>s.addJob('Deploy'),()=>s.J.length<14);s.a2=s.act('+ Capture',()=>s.addJob('Capture'),()=>s.J.length<14);s.a3=s.act('+ Restart of PC-01',()=>s.addJob('Restart','PC-01'),()=>s.J.length<14);
+  s.a4=s.act('Fewer deploys at once',()=>{s.L.Deploy--;s.note(s.L.Deploy?'What runs goes on; new ones wait for the lower limit.':'Off: deploys are held until you raise the limit.');s.draw()},()=>s.L.Deploy>0);s.a5=s.act('More deploys at once',()=>{s.L.Deploy++;s.draw()},()=>s.L.Deploy<5);
+  s.a6=s.act('Cut a cable',()=>{const j=s.J.find(j=>j.run);j.run=0;j.p=0;j.again=s.clock+5000;s.note(`${j.m} lost its connection. Its job goes back into the queue and is tried again by itself. The others go on.`);s.draw()},()=>s.J.some(j=>j.run));
+  s.every(200,()=>{let ch=false;for(const j of [...s.J])if(j.run){j.p+=200/T[j.t];ch=true;if(j.p>=1){s.J.splice(s.J.indexOf(j),1);s.done++}}for(const j of s.J)if(!j.run&&!s.why(j)){j.run=1;ch=true}if(ch||s.J.some(j=>j.again>s.clock-400))s.draw()});s.draw()},
+ async run(s){await s.say('Every piece of work is a job. Three deploys may run at once.',1500);for(let i=0;i<5;i++){s.addJob('Deploy');await s.wait(350)}await s.wait(2200);await s.say('A capture has its own lane, so it does not wait for the deploys.',1500);await s.press(s.a2);await s.say('PC-01 is busy, so its restart waits, and the queue says why.',1500);await s.press(s.a3);await s.wait(2500);await s.press(s.a6);await s.wait(5200)},
+ end:'It keeps running. Add jobs and change the limit.'};
+
+/* ===== Learning ===== */
+SC.learning={title:'The same problem, three times',hint:'Choose how much NuCast may do by itself.',opts:[['m','Mode',[['fix','Decide & fix'],['say','Suggest only'],['off','Off']]]],
+ stage(s){s.g=s.grid('g3',s.a=s.node('pc','PC-01','',''),s.b=s.node('pc','PC-02','',''),s.c=s.node('pc','PC-03','',''));s.t=s.add(el('div','pl-box',el('h4','','What NuCast knows about “deployed, but does not answer” on this model')));s.l=el('ul','pl-l');s.t.append(s.l);s.r=[['start it once more',0,0],['rebuild the start-up files with every driver',0,0]];s.draw=()=>s.l.replaceChildren(...s.r.map(([n,g,b])=>{const li=el('li','',n,el('small','',g+b?`helped ${g} time${g===1?'':'s'}, did not help ${b}`:'not tried yet'));li.style.setProperty('--c',g?'var(--ok)':b?'var(--bad)':'#6b7a8d');return li}));s.draw()},
+ async run(s){const m=s.opt.m;await s.say('A Linux is deployed to PC-01. The disk is written, but the system does not answer.');s.a.say('does not answer','bad glow');
+  if(m==='off'){await s.say('Off: the job is shown as failed, and nothing is recorded. The next computer runs into the same problem.');s.b.say('does not answer','bad');s.c.say('does not answer','bad');return}
+  if(m==='say'){await s.say('Suggest only: NuCast compares the failure with what it has seen, and tells you what it would do.');s.a.say('suggestion: rebuild the start-up files','warn');await s.say('Nothing happens until you agree.');return}
+  await s.say('Names, numbers and times are taken out of the message, then NuCast compares it with earlier ones. Nothing known yet: it tries the simplest thing.');s.a.say('starts once more','warn');await s.wait(1200);s.r[0][2]++;s.draw();s.a.say('still no answer','bad');
+  await s.say('That did not help. One change at a time: now with new start-up files.');s.a.say('second try','warn');await s.wait(1400);s.r[1][1]++;s.draw();s.a.say('answers','ok glow');
+  await s.say('PC-02 is the same model and has the same problem. NuCast begins with what helped.');s.b.say('does not answer','bad glow');await s.wait(1200);s.b.say('new start-up files','warn');await s.wait(1200);s.r[1][1]++;s.draw();s.b.say('answers','ok glow');
+  await s.say('It helped twice. PC-03 gets it from the start, so the problem does not appear at all.');s.c.say('deployed the right way at once','acc');await s.wait(1100);s.c.say('answers','ok glow')},
+ end:'This is counting and comparing, not an AI. A look-alike is shown, but never acted on.'};
+
+/* ===== Package mirror ===== */
+SC.mirror={title:'Fetched once, used by all',hint:'Start builds, then pull the internet cable.',
+ stage(s){s.net=true;s.kept=[];s.n=0;s.i=0;s.c=0;s.b=s.node('srv','Build','none runs');s.m=s.node('box','NuCast','keeps packages','acc');s.w=s.node('cloud','Internet','reachable','ok');s.mc=el('div','pl-cs');s.m.append(s.mc);s.grid('g3',s.b,s.m,s.w);s.link(s.b,s.m);s.lw=s.link(s.m,s.w);s.k=s.add(el('div','pl-k'));s.add(el('div','pl-a'));
+  s.draw=()=>{s.w.say(s.net?'reachable':'cable pulled',s.net?'ok':'off');s.lw.classList.toggle('cut',!s.net);s.k.replaceChildren(el('span','','From the internet ',el('b','',String(s.i))),el('span','','From NuCast ',el('b','',String(s.c))));s.x.b.textContent=s.net?'Pull the internet cable':'Plug it in again'};
+  s.a=s.act('Start a build',async()=>{const n=++s.n,P=['ssh','git','lib','ker',...(n%3===0?['new'+n]:[])];s.b.say('build '+n+' runs','acc');for(const p of P){await s.send(s.b,s.m,p+'?','warn',480);if(!s.kept.includes(p)){if(!s.net){s.b.say('build '+n+' stopped','bad');s.note(`“${p}” was never fetched before, and the internet is not there. The build says which package it lacks.`);return}await s.send(s.m,s.w,p+'?','warn',480);await s.send(s.w,s.m,p,null,620);s.i++;s.kept.push(p);const c=cell(p);c.style.width='auto';c.style.padding='0 6px';s.mc.append(c)}else s.c++;s.draw();await s.send(s.m,s.b,p,'ok',420)}s.b.say('build '+n+' done','ok');s.note(n===1?'The first build fetched everything once. The system checked each signature itself.':`Build ${n} is done.`)});
+  s.x=s.act('Pull',()=>{s.net=!s.net;s.draw()});s.draw()},
+ async run(s){await s.say('A new system is built and asks for its packages. NuCast stands in the middle.');await s.press(s.a);await s.wait(1200);await s.say('Now without internet.',900);await s.press(s.x);await s.press(s.a);await s.say('Everything came from NuCast. The finished image does not depend on NuCast later.')}};
+
+/* ===== Building an image ===== */
+SC.build={title:'From an ISO to a tested image',hint:'Nobody sits at a keyboard.',opts:[['os','ISO of',[['win','Windows Server'],['deb','Debian'],['esx','VMware ESXi']]],['t','Test deploy',[['ok','works'],['no','fails once']]]],
+ stage(s){s.i=s.node('disk','Your ISO',{win:'Windows Server',deb:'Debian',esx:'VMware ESXi'}[s.opt.os]);s.v=null;s.vm=s.node('pc','Virtual machine','not there yet','off');s.scr=s.screen(s.vm);s.l=s.node('box','Library','no image yet');s.grid('g3',s.i,s.vm,s.l);s.link(s.i,s.vm);s.link(s.vm,s.l);const c=el('div','pl-chk');s.k=['Virtual machine made','System installed','Setup profile: programs, updates','Captured','Test deploy answered','Virtual machine removed'].map(t=>{const d=el('div','',t);c.append(d);return d});s.add(c)},
+ async run(s){const on=(i,x='on')=>s.k[i].className=x,e=s.opt.os==='esx';await s.say('NuCast makes a virtual machine just for this build, '+(e?'in its QEMU lab, because ESXi does not install well inside Hyper-V.':'in Hyper-V.'));s.vm.say(e?'new, in the QEMU lab':'new, in Hyper-V','acc');on(0);
+  await s.say('The installer starts from the ISO and gets its answers from NuCast.');await s.send(s.i,s.vm,'ISO + answers');s.scr.line('Installing ...','acc');await s.wait(1300);s.scr.line('done','ok');on(1);
+  await s.say('Your setup profile runs: scripts, programs, and only the updates you chose.');for(const x of ['script 1','program','updates']){s.scr.line(x+' ok','ok');await s.wait(450)}on(2);
+  await s.say('The disk is captured into the Library, but not offered yet.');for(let i=0;i<5;i++)await s.send(s.vm,s.l,'','ok',260);s.l.say('image, not tested yet','warn');on(3);
+  await s.say('Now the proof: the image is written back, and the system must start and answer.');s.scr.clear();s.vm.say('test deploy','warn');await s.wait(1300);
+  if(s.opt.t==='no'){on(4,'no');s.scr.line('no answer','bad');s.vm.say('does not answer','bad');await s.say('It does not answer. NuCast looks the failure up, uses the fix it knows, and tests again.');s.vm.say('second test','warn');s.scr.clear();await s.wait(1300)}
+  s.scr.full('New system','#0b3d91');s.vm.say('answers','ok');on(4);s.l.say('image, tested','ok glow');await s.say('Tested. The virtual machine has done its work and is removed.');s.vm.say('removed','off');s.scr.clear();on(5)}};
+
+/* ===== Joining a domain ===== */
+SC.join={title:'A new Windows joins the domain',hint:'See why the password is never readable on the way.',opts:[['c','Situation',[['ok','all is right'],['pw','wrong password saved'],['dns','DNS does not know the domain']]]],
+ stage(s){s.d=s.node('key','Domain controller','corp.example.com','vio');s.w=s.node('pc','New Windows','first start','warn');s.scr=s.screen(s.w);s.n=s.node('srv','NuCast','knows the join account','acc');s.grid('g3',s.d,s.w,s.n);s.link(s.d,s.w);s.link(s.w,s.n)},
+ async run(s){const c=s.opt.c;await s.say('At its first start, Windows looks for a controller of the domain. It asks the DNS server for it.');s.scr.line('where is the domain?');
+  if(c==='dns'){await s.wait(900);s.scr.line('nobody knows it','bad');await s.say('No answer: this DNS server does not know the domain. This is the most common reason a join fails.');s.w.say('stays usable, outside the domain','warn');await s.say('The job says exactly that. Enter the domain’s DNS server in NuCast, and deploy or join again.');return}
+  await s.send(s.w,s.d,'are you there?','warn',700);await s.send(s.d,s.w,'yes','ok',700);await s.say('Windows makes a key that works only here and only once, and sends the open half to NuCast.');await s.send(s.w,s.n,'my key','vio');
+  await s.say('NuCast locks the join password with it. Someone who listens on the network sees only noise.');await s.send(s.n,s.w,'8f#k2…','vio',1500);s.scr.line('password unlocked, in memory only','ok');
+  await s.say('Windows asks the controller to join, in the folder you chose.');await s.send(s.w,s.d,'join, in OU PCs','warn');
+  if(c==='pw'){await s.send(s.d,s.w,'refused','bad');s.scr.line('logon failure','bad');s.w.say('stays usable, outside the domain','warn');await s.say('The controller refuses. The network settings go back to how they were, and the job says: the join account’s name or password is wrong.');return}
+  await s.send(s.d,s.w,'welcome','ok');s.scr.line('joined, restarting','ok');await s.say('After the restart, NuCast has the connection tested. Only then the job is green.');await s.send(s.w,s.n,'member, connection works','ok');s.w.say('member of the domain','ok glow')}};
+
+/* ===== A domain of your own ===== */
+SC.domain={title:'Two controllers and three zones',hint:'Click a computer to move it to the next zone. Switch a controller off.',
+ stage(s){s.up=[true,true];s.own=0;s.gone=-1;s.sel=0;s.Z=['Standard','Restricted','Highly restricted'];s.P=[['PC-01',0],['PC-02',0],['PC-03',1],['PC-04',2]];s.dc=[0,1].map(i=>s.node('key','Controller '+(i+1),''));s.top=s.grid('g2',...s.dc);s.lk=s.link(...s.dc);s.z=s.add(el('div','pl-p'));s.w=s.add(el('ul','pl-l'));s.add(el('div','pl-a'));
+  s.draw=()=>{s.dc.forEach((d,i)=>d.say(s.gone===i?'gone for good, taken out':s.up[i]?(s.own===i?'answers, keeps the main tasks':'answers, holds a full copy'):'switched off',s.gone===i?'off':s.up[i]?'ok':'bad'));s.lk.classList.toggle('cut',!(s.up[0]&&s.up[1]));
+   s.z.replaceChildren(...s.Z.map((z,i)=>{const b=el('div','pl-box',el('h4','',z));s.P.forEach((p,k)=>{if(p[1]===i){const n=s.node('pc',p[0],'',k===s.sel?'acc glow':'',true);n.style.marginBottom='6px';n.lastChild.remove();n.title='Move it to the next zone';n.onclick=()=>{s.touched=true;s.sel=k;p[1]=(p[1]+1)%3;s.draw();s.note(`${p[0]} is in “${s.Z[p[1]]}” now. It takes the new settings over within two hours, or when it restarts.`)};b.append(n)}});return b}));
+   const [n,z]=s.P[s.sel],S=[['Lock the screen after '+(z===2?'5':'15')+' minutes',0],['No programs start by themselves from USB sticks',0],['USB disks do not open',1],['The sign-in screen shows no last user',1],['The Windows firewall cannot be switched off',1],['No copy and paste through Remote Desktop',2],['Only HRZ Admins are administrators, not PC Admins',2]].filter(x=>x[1]<=z);
+   s.w.replaceChildren(el('li','',el('b','','What applies to '+n)),...S.map(([t,k])=>{const li=el('li','',t);li.style.setProperty('--c',['var(--ok)','var(--warn)','var(--bad)'][k]);return li}));s.a1.b.textContent=s.up[0]?'Switch Controller 1 off':'Switch Controller 1 on';s.fresh()};
+  s.a1=s.act('.',()=>{s.up[0]=!s.up[0];s.draw();s.note(s.up[0]?'Controller 1 is back and fetches what changed meanwhile.':'Controller 1 is off. Controller 2 has a full copy and answers.')},()=>s.gone<0);
+  s.a2=s.act('Someone signs in on '+'PC-01',async()=>{const d=s.up[0]?0:1,p=[...s.z.querySelectorAll('.pl-n')].find(x=>x.textContent==='PC-01')||s.z;await s.send(p,s.dc[d],'user + password','warn');await s.send(s.dc[d],p,'welcome','ok');s.note(`Controller ${d+1} checked it.${s.up[0]?'':' Nobody noticed that the other one is off.'}`)});
+  s.a3=s.act('Let Controller 2 take over',()=>{s.gone=0;s.own=1;s.draw();s.note('Controller 2 is the only one now and keeps the main tasks. The lost one is taken out of the domain and must never start again. Make a new second controller next.')},()=>!s.up[0]&&s.gone<0);s.draw()},
+ async run(s){await s.say('Two controllers hold the same directory. Computers are in one of three zones, and the folder decides which settings apply.');await s.press(s.a2);await s.wait(1700);await s.say('Controller 1 fails.',700);await s.press(s.a1);await s.wait(1200);await s.press(s.a2);await s.wait(2200);await s.say('It will not come back. The second one takes over for good.',1200);await s.press(s.a3);await s.wait(3000);await s.say('Now a computer moves to a stricter zone.',900);s.P[0][1]=2;s.sel=0;s.draw()},
+ end:'Your turn: click a computer to move it to the next zone.'};
+
+/* ===== Start on the page ===== */
+const style=el('style');style.textContent=CSS;document.head.append(style);
+let last=0;const loop=t=>{const dt=Math.min(64,t-last);last=t;for(const p of ALL)p.tick(dt);later(loop)};
+const io=new IntersectionObserver(l=>{for(const e of l){const p=e.target.play;p.vis=e.isIntersecting;
+ // plays once by itself, unless the computer asks for less movement
+ if(e.intersectionRatio>.55&&!p.touched&&!quiet&&p.sc.run&&p.state==='idle'&&!p.root.dataset.wait){p.touched=true;p.start()}}},{threshold:[0,.1,.56]});
+const mount=root=>{if(root.play||!SC[root.dataset.play])return;const p=root.play=new Play(root);ALL.push(p);io.observe(root);return p};
+window.NCPlay={mount,ALL,SC,quiet};
+const all=()=>document.querySelectorAll('[data-play]').forEach(mount);document.readyState==='loading'?addEventListener('DOMContentLoaded',all):all();later(loop);
+})();
+
+</script>
+<script>
+(()=>{const S=[...document.querySelectorAll('main>section')],nav=document.querySelector('header nav'),A=S.map(s=>{const a=document.createElement('a');a.href='#'+s.id;a.title=s.dataset.t||'Welcome';a.setAttribute('aria-label',a.title);nav.append(a);return a});
+let cur=0,run=0;const B=[document.getElementById('auto'),document.getElementById('auto2')];
+const spy=()=>{let c=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.45)c=i});cur=c;A.forEach((a,i)=>{a.classList.toggle('on',i===c);if(i<=c)a.classList.add('seen')})};
+let t;addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(()=>{t=0;spy()})},{passive:true});
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView();cur=i;return i};
+// the tour: each chapter plays once, then the next one comes
+const label=()=>B.forEach(b=>b.textContent=run?'\u275A\u275A Stop the tour':'\u25B6 Play the tour');
+const stop=()=>{if(!run)return;run=0;NCPlay.ALL.forEach(p=>{p.onend=null});label()};
+const play=async i=>{const me=run=Date.now();label();for(;i<S.length&&run===me;i++){go(i);const d=S[i].querySelector('[data-play]'),p=d&&d.play;
+ // a scene that has no script of its own shows a few choices
+ if(p&&p.sc.run){p.touched=true;await new Promise(r=>setTimeout(r,900));if(run!==me)return;p.start();await new Promise(ok=>{p.onend=ok});p.onend=null;await new Promise(r=>setTimeout(r,2600))}
+ else if(p){const b=[...d.querySelectorAll('.pl-o button')];for(const k of [2,5,11,3,0]){await new Promise(r=>setTimeout(r,2600));if(run!==me)return;b[k]&&b[k].click()}await new Promise(r=>setTimeout(r,2600))}
+ else await new Promise(r=>setTimeout(r,i?3000:3800))}if(run===me)stop()};
+const flip=()=>run?stop():play(cur>=S.length-1?0:cur);B.forEach(b=>b.onclick=flip);
+addEventListener('wheel',stop,{passive:true});addEventListener('touchmove',stop,{passive:true});document.addEventListener('click',e=>{if(e.isTrusted&&!B.includes(e.target))stop()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'){stop();go(cur+1)}else if(e.key==='ArrowLeft'){stop();go(cur-1)}else if(e.key==='p'||e.key==='P')flip()});
+// the room on the first page
+const W=document.getElementById('wall'),OS=[['Windows 11','#1f6feb'],['Server 2025','#8957e5'],['Debian','#d1345b'],['Ubuntu','#e0662b'],['Rocky','#10b981'],['FreeBSD','#ab2b28'],['Proxmox','#e57000'],['ESXi','#4b7bab']],T=[];
+const n=innerWidth<900?40:innerWidth<2000?84:120;document.getElementById('wt').textContent=n;const cnt=()=>document.getElementById('wr').textContent=T.filter(x=>x.p>=1).length;
+const give=(x,k)=>{const [o,c]=OS[k];x.k=k;x.p=0;x.b.className='';x.b.style.setProperty('--c',c);x.b.lastChild.textContent=o;x.b.setAttribute('aria-label',`Computer ${x.i+1}: ${o}`);x.b.firstChild.style.height='0'};
+const ready=x=>{x.p=1;x.b.className='rdy';x.b.firstChild.style.height='';cnt()};
+for(let i=0;i<n;i++){const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span>';W.append(b);const x={b,i,p:-1};T.push(x);b.setAttribute('aria-label',`Computer ${i+1}: no system yet`);b.onclick=()=>{give(x,((x.k??Math.floor(Math.random()*8))+1)%8);cnt()}}
+if(NCPlay.quiet)T.forEach((x,i)=>{if((i*7)%10<6){give(x,(i*5)%8);ready(x)}});
+setInterval(()=>{if(document.hidden||S[0].getBoundingClientRect().bottom<0)return;for(const x of T)if(x.p>=0&&x.p<1){x.p+=.09+Math.random()*.08;if(x.p>=1)ready(x);else x.b.firstChild.style.height=x.p*100+'%'}
+ if(!NCPlay.quiet){const f=T.filter(x=>x.p<0);if(f.length&&T.filter(x=>x.p>=0&&x.p<1).length<9)give(f[Math.floor(Math.random()*f.length)],Math.floor(Math.random()*8));else if(!f.length&&Math.random()<.12)give(T[Math.floor(Math.random()*n)],Math.floor(Math.random()*8))}cnt()},480);
+spy()})();
+</script>
+</body></html>
