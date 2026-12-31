@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NuSentry: interactive presentation</title>
+<meta name="description" content="NuSentry in 11 short, interactive chapters. All data is made up.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiOTUwIi8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1OGE2ZmYiLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KICA8L2RlZnM+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMGYxMjE2Ii8+DQogIDxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+DQogIA0KICA8cGF0aCBkPSJNMzIgNyBMNTMgMTQgVjMxIEM1MyA0My41IDQ0LjUgNTMgMzIgNTggQzE5LjUgNTMgMTEgNDMuNSAxMSAzMSBWMTQgWiIgZmlsbD0iIzBmMTIxNiIvPg0KICANCiAgPHBhdGggZD0iTTIxIDQ1IFYyMCBIMjcuNSBMMzcgMzYgVjIwIEg0MyBWNDUgSDM2LjUgTDI3IDI5IFY0NSBaIiBmaWxsPSJ1cmwoI2cpIi8+DQo8L3N2Zz4=">
+<style>
+:root{--bg:#0b0e13;--line:#2a313b;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#58a6ff;--ok:#3fb950;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:58px}body{margin:0;background:radial-gradient(1200px 700px at 78% -5%,#17305a66,transparent),var(--bg);color:var(--fg);font:17px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--acc)}button{font:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px 16px;padding:9px 26px;background:#0b0e13f2;border-bottom:1px solid var(--line);font-size:14px}
+header b{display:flex;gap:9px;align-items:center;font-size:16px}header nav{display:flex;gap:7px;margin:0 auto}header nav a{width:26px;height:26px;display:grid;place-items:center;border-radius:50%}header nav a::before{content:"";width:9px;height:9px;border-radius:50%;background:#3d4754;transition:.25s}header nav a.seen::before{background:#2b5a94}header nav a.on::before{background:var(--acc);transform:scale(1.45)}
+.btn{display:inline-block;border:1px solid #38424f;background:#1c222b;color:var(--fg);border-radius:8px;padding:7px 15px;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:38px;line-height:1.4}.btn:hover{border-color:#6b7a8d}.btn.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}
+section{min-height:calc(100vh - 57px);padding:44px 4vw;display:grid;align-content:center;gap:24px 3.5vw;border-bottom:1px solid #1b212a;max-width:2100px;margin:0 auto}
+.kick{color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px}h1{font-size:clamp(36px,5.4vw,82px);line-height:1.05;margin:0 0 18px;letter-spacing:-.025em}h1 em{font-style:normal;color:var(--acc)}h2{font-size:clamp(26px,2.7vw,44px);line-height:1.15;margin:0 0 14px;letter-spacing:-.015em}
+.t p{margin:0 0 14px;color:#c9d1d9;max-width:62ch}.t .more{font-size:14.5px}.t ul{padding-left:20px;margin:0 0 14px;color:#c9d1d9}.pl{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px}#wall button{position:relative;aspect-ratio:4/3;border:1px solid #38424f;border-radius:6px;background:#0f141b;padding:0;cursor:pointer;overflow:hidden;color:#fff;font:600 10.5px/1.1 "Segoe UI",sans-serif}
+#wall i{position:absolute;inset:auto 0 0 0;height:0;background:var(--c);opacity:.35;transition:height .5s linear,opacity .5s}#wall span{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .4s;overflow-wrap:anywhere}#wall .rdy{border-color:var(--c)}#wall .rdy i{height:100%;opacity:.62}#wall .rdy span{opacity:1}#wall button:hover{border-color:#fff}
+.wn{color:var(--dim);font-size:14px;margin:12px 0 0}.wn b{color:var(--fg);font-variant-numeric:tabular-nums}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.cards>*{background:#12161c;border:1px solid var(--line);border-radius:11px;padding:15px 17px;color:var(--fg);text-decoration:none;font-size:15px;line-height:1.5}.cards a:hover{border-color:var(--acc)}.cards b{display:block;font-size:16.5px;margin-bottom:3px}.cards a b{color:var(--acc)}
+.keys{color:var(--dim);font-size:13px}
+@media(min-width:1150px){section:not(.wide){grid-template-columns:minmax(300px,31fr) minmax(0,69fr);align-items:center}}
+@media(min-width:2000px){body{font-size:20px}header{font-size:16px}#wall{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}}
+@media(max-width:900px){header{padding:8px 12px;flex-wrap:wrap}header nav{display:none}header .keys{display:none}header .row{margin-left:auto}section{padding:34px 12px;min-height:0}.t,#hero>div{padding:0 4px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+#wall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}#wall button{aspect-ratio:auto;min-height:66px;padding:9px 10px;text-align:left;font:600 12.5px/1.25 "Segoe UI",system-ui,sans-serif;color:#c9d1d9;border-left:3px solid var(--c,#3fb950);transition:border-color .4s,background .4s}
+#wall span{position:relative;opacity:1;display:block;inset:auto;place-items:start}#hero h1{font-size:clamp(36px,4.6vw,76px)}#wall button{display:block}#wall small{display:block;text-align:left;font-weight:400;color:#9aa4b2;margin-top:4px}#wall i{inset:0;height:100%;opacity:0}#wall .hot i{opacity:.2}#wall .beat i{opacity:.12}
+.wn{min-height:3.2em}
+@media(min-width:2000px){#wall{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#wall button{font-size:15px;min-height:84px}}
+</style></head>
+<body>
+<header><b><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZiOTUwIi8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM1OGE2ZmYiLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KICA8L2RlZnM+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMGYxMjE2Ii8+DQogIDxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+DQogIA0KICA8cGF0aCBkPSJNMzIgNyBMNTMgMTQgVjMxIEM1MyA0My41IDQ0LjUgNTMgMzIgNTggQzE5LjUgNTMgMTEgNDMuNSAxMSAzMSBWMTQgWiIgZmlsbD0iIzBmMTIxNiIvPg0KICANCiAgPHBhdGggZD0iTTIxIDQ1IFYyMCBIMjcuNSBMMzcgMzYgVjIwIEg0MyBWNDUgSDM2LjUgTDI3IDI5IFY0NSBaIiBmaWxsPSJ1cmwoI2cpIi8+DQo8L3N2Zz4=" width="22" height="22" alt="">NuSentry</b><nav aria-label="Chapters of the tour"></nav><span class="keys">&larr; &rarr; chapter &middot; P play</span><span class="row"><button class="btn go" id="auto" type="button">&#9654; Play the tour</button></span></header>
+<main>
+<section id="hero"><div class="t"><p class="kick">Welcome to NuSentry</p><h1>It watches.<br>It explains.<br><em>You decide.</em></h1>
+<p>NuSentry keeps an eye on a Windows computer and everything around it: health, security, network, updates and backups. When something needs you, it says so in plain words.</p>
+<p class="row"><button class="btn go" id="auto2" type="button">&#9654; Play the tour</button><a class="btn" href="#finding">Look around yourself</a></p><p class="keys">11 short chapters. Every picture can be operated. All names and numbers are made up.</p></div>
+<div><div id="wall" role="group" aria-label="Example checks"></div><p class="wn" id="wn" role="status"></p></div></section>
+
+<section id="finding" data-t="A finding"><div class="t"><p class="kick">How it decides</p><h2>One bad reading is not a problem</h2><p>NuSentry watches a Windows computer and the network around it. A reading only becomes a finding when the trouble lasts, and it only goes away when it has really passed.</p><p>A finding is one sentence with its evidence, not a red icon. Your phone is for the red ones.</p></div><div data-play="finding"></div></section>
+
+<section id="changes" data-t="What is new"><div class="t"><p class="kick">What changed</p><h2>It knows what belongs here</h2><p>After a bad day the question is always the same: what is different since yesterday? NuSentry keeps the list of everything that starts by itself, and shows you only what is new.</p></div><div data-play="changes"></div></section>
+
+<section id="repair" data-t="Repairs"><div class="t"><p class="kick">Repairs</p><h2>One click, and one click back</h2><p>Where a repair is safe, there is a button for it. It says what it will do, writes down how things were, and can put them back.</p><p>Where it is not safe, it explains what to look at and leaves the rest to you.</p></div><div data-play="repair"></div></section>
+
+<section id="load" data-t="The load"><div class="t"><p class="kick">The load</p><h2>Who is using the computer?</h2><p>Processor, memory, disks and graphics card, live and for the hours before. Virtual machines and containers are in the same picture.</p></div><div data-play="load"></div></section>
+
+<section id="timeline" data-t="What happened"><div class="t"><p class="kick">What happened</p><h2>The whole day in one list</h2><p>Restarts, updates, crashes, devices that dropped out, alerts and repairs, in the order they happened. Most puzzles solve themselves when you read two lines one after the other.</p></div><div data-play="timeline"></div></section>
+
+<section id="network" data-t="The network"><div class="t"><p class="kick">The network</p><h2>Connected is not the same as working</h2><p>Router, access points and every device, each compared with its own usual behaviour. When many things fail at once, you hear about the one that caused it.</p></div><div data-play="network"></div></section>
+
+<section id="guard" data-t="Downloads"><div class="t"><p class="kick">Downloads</p><h2>What could this file do?</h2><p>Every new program is held, read and judged before it can start. The reading happens on your own computer, and so does the thinking.</p></div><div data-play="guard"></div></section>
+
+<section id="updates" data-t="Updates"><div class="t"><p class="kick">Updates</p><h2>What is old, and what is safe to update</h2><p>Windows, drivers and programs in one place. It says what each update would interrupt, checks who signed it, and does one after the other.</p></div><div data-play="updates"></div></section>
+
+<section id="restart" data-t="Safe restart"><div class="t"><p class="kick">Restarting</p><h2>Did everything come back?</h2><p>Before a restart NuSentry looks for work that is still going on. Afterwards it compares what is running with what ran before.</p></div><div data-play="restart"></div></section>
+
+<section id="crash" data-t="Crashes"><div class="t"><p class="kick">Crashes</p><h2>What a blue screen was trying to say</h2><p>The record of a crash is unreadable for most people. NuSentry reads it, says what it points to, and admits it when no culprit can be named.</p></div><div data-play="crash"></div></section>
+
+<section id="backups" data-t="Backups"><div class="t"><p class="kick">Backups</p><h2>A backup is only one if it opens</h2><p>Missing, late, too small or broken: backups fail quietly. NuSentry checks each new one against the ones before it.</p></div><div data-play="backups"></div></section>
+
+<section id="end" class="wide" data-t="The idea behind it"><div class="t"><p class="kick">That is NuSentry</p><h2>Quiet until it matters</h2><p>Four rules it keeps, on every page:</p></div>
+<div class="cards"><div><b>It gives its reasons</b>Every finding shows its evidence, so you can disagree with it. It remembers that you did.</div><div><b>It does not nag</b>Nothing is reported after one bad reading, and what you have accepted stays accepted.</div><div><b>It asks first</b>Repairs and restarts run when you press the button, and most have a way back.</div><div><b>It stays at home</b>It runs on your own computer, and its thinking does too. No agent in the cloud.</div></div>
+<p class="keys">Everything in this presentation is an example. No real computer, network or finding is shown.</p></section>
+</main>
+<script>
+(()=>{'use strict';
+const CSS=`
+.pl{--ok:#3fb950;--warn:#d29922;--bad:#f85149;--vio:#d2a8ff;--acc:#58a6ff;margin:18px 0;background:#12161c;border:1px solid #2f3a48;border-radius:12px;overflow:hidden;font-size:13.5px;line-height:1.45;break-inside:avoid;color:#e6e9ef}
+.pl *{box-sizing:border-box}.pl-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:11px 16px;background:linear-gradient(90deg,#1a2740,#171b21 70%);border-bottom:1px solid #2a313b}
+.pl-h b{font-size:15px}.pl-h span{color:#9aa4b2;font-size:12.5px}
+.pl-o{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px 0}.pl-o>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.pl-o label{color:#9aa4b2;margin-right:4px;font-size:12.5px}
+.pl button{font:inherit;color:#e6e9ef;background:#1c222b;border:1px solid #38424f;border-radius:7px;padding:5px 11px;cursor:pointer;min-height:32px;touch-action:manipulation}.pl button:hover:not(:disabled){border-color:#6b7a8d;background:#232b36}.pl button:disabled{opacity:.42;cursor:default}
+.pl button:focus-visible,.pl [tabindex]:focus-visible{outline:2px solid #79c0ff;outline-offset:2px}.pl button.on{background:#1f3a5f;border-color:#58a6ff}.pl button.go{background:#1f6feb;border-color:#1f6feb;color:#fff;font-weight:600}.pl button.pl-hit{box-shadow:0 0 0 3px #58a6ff88}
+.pl-s{position:relative;padding:16px;min-height:150px}.pl-s>svg.pl-w{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pl-w line{stroke:#38424f;stroke-width:2;stroke-dasharray:4 5}.pl-w line.hot{stroke:#58a6ff;stroke-dasharray:none}.pl-w line.cut{stroke:#f85149;stroke-dasharray:2 7}
+.pl-g{display:grid;gap:14px 10%;position:relative;align-items:center;margin-bottom:14px}.pl-g:last-child{margin-bottom:0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:7%}.g4{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:10px}.pl-col{display:grid;gap:12px;min-width:0}
+.pl-n{position:relative;z-index:1;background:#0b0e12;border:1px solid #38424f;border-top:3px solid var(--c,#6b7a8d);border-radius:9px;padding:9px 11px;min-width:0;text-align:left;transition:border-color .3s,opacity .3s,box-shadow .3s;color:inherit;font:inherit;display:block;width:100%}
+.pl button.pl-n{background:#0b0e12;border-top:3px solid var(--c,#6b7a8d);padding:9px 11px}.pl-n b{display:flex;gap:7px;align-items:center;font-size:13.5px}.pl-n svg{width:18px;height:18px;flex:none;stroke:var(--c,#9aa4b2);fill:none;stroke-width:1.7}.pl-n small{display:block;color:#9aa4b2;font-size:12.5px;min-height:1.45em;overflow-wrap:anywhere}
+.pl-n.acc{--c:var(--acc)}.pl-n.ok{--c:var(--ok)}.pl-n.warn{--c:var(--warn)}.pl-n.bad{--c:var(--bad)}.pl-n.vio{--c:var(--vio)}.pl-n.off{opacity:.5;--c:#4b5563}.pl-n.glow{box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#58a6ff) 28%,transparent)}
+.pl-scr{background:#05070a;border:1px solid #38424f;border-radius:7px;margin-top:7px;padding:7px 9px;height:88px;overflow:hidden;font:11.5px/1.45 Consolas,monospace;color:#8b949e;display:flex;flex-direction:column;justify-content:flex-end}.pl-scr i{font-style:normal;display:block;overflow-wrap:anywhere}.pl-scr .ok{color:#3fb950}.pl-scr .acc{color:#79c0ff}.pl-scr .bad{color:#ff7b72}.pl-scr .warn{color:#e3b341}.pl-scr.full{justify-content:center;align-items:center;text-align:center;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;color:#fff;background:var(--b,#0b3d91)}
+.pl-dot{position:absolute;z-index:3;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#0b0e12;background:var(--d,#58a6ff);border-radius:99px;padding:1px 8px;min-width:12px;min-height:12px;white-space:nowrap;box-shadow:0 0 12px var(--d,#58a6ff)}
+.pl-dot.s{padding:0;min-width:9px;min-height:9px}
+.pl-cs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.pl-c{width:30px;height:24px;border-radius:5px;border:0;font:600 11px/24px Consolas,monospace;font-style:normal;text-align:center;color:#0b0e12;background:hsl(var(--h,210) 70% 66%);transition:opacity .25s,transform .25s,background .3s;padding:0;display:inline-block}
+.pl button.pl-c{min-height:26px;height:26px;padding:0;border:0;background:hsl(var(--h,210) 70% 66%);color:#0b0e12;font:600 11px/26px Consolas,monospace}.pl-c.e{background:none!important;box-shadow:inset 0 0 0 1px #4b5563;color:#6b7a8d}.pl-c.new{box-shadow:0 0 0 2px #fff}.pl-c.pick{transform:scale(1.18);box-shadow:0 0 0 2px #fff}.pl-c.low{opacity:.28}.pl-c.hurt{background:repeating-linear-gradient(45deg,#f85149 0 4px,#5c1a17 4px 8px)!important;color:#fff!important}
+.pl-r{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid #232a33}.pl-r:last-child{border:0}.pl-r small{color:#9aa4b2}
+.pl-bar{height:14px;border-radius:7px;background:#0b0e12;border:1px solid #38424f;overflow:hidden;display:flex}.pl-bar i{display:block;height:100%;background:var(--c,#58a6ff);transition:width .35s}.pl-bar i.e{background:none}
+.pl-k{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;color:#9aa4b2;font-size:12.5px}.pl-k b{color:#e6e9ef;font-size:15px;font-variant-numeric:tabular-nums}
+.pl-a{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.pl-tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;color:#0b0e12;background:var(--c,#9aa4b2);white-space:nowrap}
+.pl-tag.ok,.pl i.ok{--c:var(--ok)}.pl-tag.warn,.pl i.warn{--c:var(--warn)}.pl-tag.bad,.pl i.bad{--c:var(--bad)}.pl-tag.acc,.pl i.acc{--c:var(--acc)}.pl-tag.vio,.pl i.vio{--c:var(--vio)}
+.pl-chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:5px 14px;margin-top:10px}.pl-chk div{color:#6b7a8d}.pl-chk div::before{content:"\\25CB";margin-right:7px}.pl-chk div.on{color:#e6e9ef}.pl-chk div.on::before{content:"\\2713";color:var(--ok)}.pl-chk div.no{color:#ff7b72}.pl-chk div.no::before{content:"\\2715"}
+.pl-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}.pl-l li{margin:0;background:#0b0e12;border:1px solid #2a313b;border-left:3px solid var(--c,#6b7a8d);border-radius:6px;padding:5px 10px;font-size:13px}.pl-l li small{color:#9aa4b2;display:block}
+.pl-p{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}.pl-p h4{margin:0 0 5px;font-size:12.5px;color:#9aa4b2;font-weight:600}.pl-box{background:#0b0e12;border:1px solid #2a313b;border-radius:9px;padding:9px 11px;min-width:0}
+.pl-b{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid #2a313b;background:#0f1318}.pl-b p{margin:0 0 0 6px;flex:1;min-width:0;min-height:2.9em;display:flex;align-items:center}
+.pl-hold .pl-dot{animation-play-state:paused}
+@media(min-width:2000px){.pl{font-size:15.5px}.pl-n b,.pl-n small{font-size:15px}.pl-scr{font-size:13px;height:104px}}
+@media(max-width:560px){.pl-s{padding:12px 10px}.pl-g{column-gap:12px}.g3{column-gap:14px}.g4{grid-template-columns:1fr 1fr}.pl-n{padding:7px 8px}.pl-n b{font-size:12.5px;gap:5px}.pl-n small{font-size:11.5px}.pl-n svg{width:15px;height:15px}.pl-scr{font-size:10px;height:92px;padding:5px 6px}.pl-b{flex-wrap:wrap}.pl-b p{flex-basis:100%;margin:0;order:-1;min-height:4.4em}.pl-r{grid-template-columns:1fr auto}.pl-r>:nth-child(2){grid-column:1/-1;grid-row:2}.pl-dot{font-size:10.5px;padding:1px 6px}.pl button{min-height:38px}.pl button.pl-c{min-height:30px;height:30px;line-height:30px}}
+.ns-g{width:100%;height:auto;display:block;background:#0b0e12;border:1px solid #2a313b;border-radius:9px}.ns-g .ln{fill:none;stroke:#58a6ff;stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}.ns-g .ln.hot{stroke:#e3b341}.ns-g .lim{stroke:#f85149;stroke-dasharray:5 5;opacity:.75}.ns-g .lt{fill:#ff9a93;font:13px "Segoe UI",system-ui,sans-serif}
+.pl-l li.ok{--c:var(--ok)}.pl-l li.warn{--c:var(--warn)}.pl-l li.bad{--c:var(--bad)}.pl-l li.acc{--c:var(--acc)}.ns-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.pl-box h4,.pl h4{margin:0 0 6px;font-size:12.5px;color:#9aa4b2;font-weight:600}.ns-b{min-height:72px}
+.pl button.ns-row{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:12px;align-items:center;width:100%;text-align:left;border-color:transparent;background:none;border-radius:7px;padding:5px 8px}.pl button.ns-row.on{background:#1a2740;border-color:#2f4d78}.ns-row b{text-align:right;font-variant-numeric:tabular-nums}
+.ns-tl{display:grid;gap:4px;position:relative}.pl .ns-tl button{display:grid;grid-template-columns:48px 14px minmax(0,1fr);gap:9px;align-items:center;text-align:left;background:none;border-color:transparent}.pl .ns-tl button.on{background:#1a2740;border-color:#2f4d78}.ns-tl span{color:#9aa4b2;font-variant-numeric:tabular-nums}.ns-tl i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.ns-ch{display:flex;flex-wrap:wrap;gap:6px}.ns-ch i{font-style:normal;font-size:12.5px;border:1px solid var(--c,#38424f);border-radius:99px;padding:2px 10px;transition:opacity .3s}.ns-ch i.off{opacity:.35;text-decoration:line-through}.ns-ch i.warn,.ns-ch i.bad{color:var(--c)}
+.ns-up{display:grid;grid-template-columns:34px 170px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #232a33}.ns-up small{color:#9aa4b2;display:block}.pl button.ns-ck{width:30px;height:30px;min-height:30px;padding:0}
+.ns-ls{display:grid;gap:7px}.ns-ls>div{display:flex;gap:9px;align-items:flex-start}.ns-ls i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:var(--c,#38424f);color:#0b0e12}.ns-ls small{display:block;color:#9aa4b2}
+.ns-bk{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #232a33}.ns-bk small{display:block;color:#9aa4b2}.ns-day{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}.ns-day i{height:26px;border-radius:4px;background:var(--c);opacity:.85}
+.pl[data-play=crash] .pl-scr{height:112px}
+@media(max-width:560px){.pl button.ns-row{grid-template-columns:104px minmax(0,1fr) 44px;gap:8px}.ns-up{grid-template-columns:38px minmax(0,1fr) 104px;gap:4px 8px}.ns-up .pl-bar{grid-column:1/-1;order:9}.pl button.ns-ck{width:34px;height:34px;min-height:34px}.ns-bk{grid-template-columns:1fr;gap:6px}.ns-day i{height:20px}}
+@media print{.pl{display:none}}`;
+const IC={pc:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',srv:'<path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01"/>',disk:'<path d="M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0"/>',net:'<path d="M3 14h18v6H3zM7 17h.01M12 14V8M8 6a6 6 0 0 1 8 0M5 3a10 10 0 0 1 14 0"/>',cloud:'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.500 4.500 0 0 1 0 9z"/>',box:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',key:'<path d="M14 10a4 4 0 1 0-3 4l2-1v3h3v3h4v-3z"/>',phone:'<path d="M7 3h10v18H7zM11 18h2"/>',shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>',warn:'<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',book:'<path d="M5 4h14v16H5zM9 4v16M12 9h4M12 13h4"/>',wifi:'<path d="M3 10a13 13 0 0 1 18 0M6.500 13.500a8 8 0 0 1 11 0M10 17a3 3 0 0 1 4 0M12 20h.01"/>',file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',brain:'<path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',man:'<path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-9 16-9 16 0"/>'};
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e};
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hue=x=>{let n=7;for(const c of x)n=(n*31+c.charCodeAt(0))%997;return n*137%360};
+const cell=(x,cls='',tag='i')=>{const c=el(tag,'pl-c '+cls,x||'');if(x)c.style.setProperty('--h',hue(x));else c.classList.add('e');return c};
+const gb=n=>(n>=10?Math.round(n):Math.round(n*10)/10)+' GB';
+const ALL=[],SC={};
+
+class Play{
+ constructor(root){
+  this.root=root;this.name=root.dataset.play;this.sc=SC[this.name];this.opt={};this.vis=false;this.fast=1;this.state='idle';
+  root.classList.add('pl');root.setAttribute('role','group');root.setAttribute('aria-label','Interactive: '+this.sc.title);
+  root.append(el('div','pl-h',el('b','',this.sc.title),el('span','',this.sc.hint)));
+  if(this.sc.opts){const o=el('div','pl-o');for(const [id,label,items] of this.sc.opts){this.opt[id]=items[0][0];const g=el('div','',el('label','',label));g.setAttribute('role','group');g.setAttribute('aria-label',label);
+    for(const [v,t] of items){const b=el('button',v===this.opt[id]?'on':'',t);b.type='button';b.setAttribute('aria-pressed',v===this.opt[id]);b.onclick=()=>{this.opt[id]=v;g.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});this.touched=true;this.sc.live?this.sc.live(this):this.start()};g.append(b)}
+    o.append(g)}root.append(o)}
+  this.stage=el('div','pl-s');
+  const B=(t,l,f)=>{const b=el('button','',t);b.type='button';b.title=l;b.setAttribute('aria-label',l);b.onclick=f;return b};
+  this.bPlay=B('\u25B6 Play','Play or pause',()=>{this.touched=true;this.toggle()});this.bPlay.classList.add('go');this.bNext=B('Next step','Go on to the next step and wait there',()=>{this.touched=true;this.next()});this.bBack=B('\u21BA','From the start',()=>{this.touched=true;this.start()});
+  this.cap=el('p','','');this.cap.setAttribute('role','status');
+  root.append(this.stage,this.bar=el('div','pl-b',this.bPlay,this.bNext,this.bBack,this.cap));
+  if(!this.sc.run)this.bPlay.hidden=this.bNext.hidden=this.bBack.hidden=true;
+  this.touched=false;this.onend=null;this.box=null;this.v=null;this.keep=null;this.reset();
+  // the picture may grow but never shrinks, so the text below stays where it is
+  let w=0,h=0;new ResizeObserver(()=>requestAnimationFrame(()=>{const W=this.stage.offsetWidth,H=this.stage.offsetHeight;if(W!==w){w=W;h=0;this.stage.style.minHeight=''}else if(H>h){h=H;this.stage.style.minHeight=H+'px'}this.wires()})).observe(this.stage);
+ }
+ reset(){if(this.keep)for(const k of Object.keys(this))if(!this.keep.has(k))delete this[k];this.box=null;this.clock=0;this.read=0;this.waits=[];this.moves=[];this.ticks=[];this.links=[];this.nSay=0;this.step=null;this.busy=this.rush=false;this.queued=null;this.acts=[];
+  this.svg=null;this.state='idle';if(!this.keep)this.keep=new Set(Object.keys(this));this.stage.replaceChildren();this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');this.svg.setAttribute('class','pl-w');this.svg.setAttribute('aria-hidden','true');this.stage.append(this.svg);
+  this.sc.stage(this);this.cap.textContent=this.sc.idle||'Press Play to watch it, or Next step to go at your own pace.';this.set('idle');requestAnimationFrame(()=>this.wires())}
+ set(st){this.state=st;this.bPlay.textContent=st==='playing'?'\u275A\u275A Pause':st==='free'||st==='done'?'\u25B6 Again':'\u25B6 Play';this.root.classList.toggle('pl-hold',st==='paused')}
+ start(step){this.reset();this.step=step?0:null;this.set('playing');this.sc.run(this).then(()=>{this.set('free');if(this.sc.end)this.cap.textContent=this.sc.end;this.onend&&this.onend()})}
+ toggle(){this.state==='playing'?this.set('paused'):this.state==='paused'?(this.step=null,this.set('playing')):this.start()}
+ next(){if(this.state==='idle'||this.state==='free')return this.start(true);this.step=this.nSay;this.read=this.clock;if(this.state==='paused')this.set('playing')}
+ // ---- time: it stands still while paused or out of sight
+ tick(dt){if(!this.vis||this.state==='paused'||this.state==='idle')return;this.clock+=dt*(this.rush?14:1)*this.fast;
+  for(const m of [...this.moves]){const p=Math.min(1,(this.clock-m.t0)/m.ms),a=this.mid(m.a),b=this.mid(m.b),q=p<.5?2*p*p:1-2*(1-p)*(1-p);m.e.style.transform=`translate(${a.x+(b.x-a.x)*q}px,${a.y+(b.y-a.y)*q}px) translate(-50%,-50%)`;if(p>=1){this.moves.splice(this.moves.indexOf(m),1);m.e.remove();m.l&&m.l.classList.remove('hot');m.ok()}}
+  for(const w of [...this.waits])if(this.clock>=w.t){this.waits.splice(this.waits.indexOf(w),1);w.ok()}
+  for(const t of this.ticks)if(this.clock>=t.t){t.t=this.clock+t.ms;t.f()}}
+ wait(ms){return new Promise(ok=>this.waits.push({t:this.clock+ms,ok}))}
+ every(ms,f){this.ticks.push({ms,f,t:this.clock+ms})}
+ async say(t,ms){const left=this.read-this.clock;if(left>0)await this.wait(left);if(this.step!=null&&this.nSay>this.step){this.step=null;this.set('paused')}await this.wait(0);this.nSay++;this.cap.textContent=t;this.read=this.clock+(ms||Math.max(1700,t.length*42))}
+ note(t){this.cap.textContent=t}
+ // ---- parts of a scene
+ mid(e){const s=this.stage.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}}
+ link(a,b){const l=document.createElementNS('http://www.w3.org/2000/svg','line');this.svg.append(l);this.links.push({a,b,l});return l}
+ wires(){for(const {a,b,l} of this.links){if(!a.isConnected||!b.isConnected)continue;const p=this.mid(a),q=this.mid(b);l.setAttribute('x1',p.x);l.setAttribute('y1',p.y);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y)}}
+ send(a,b,t,c,ms=1000){const e=el('span','pl-dot'+(t?'':' s'),t||'');e.style.setProperty('--d',({ok:'#3fb950',warn:'#e3b341',bad:'#f85149',vio:'#d2a8ff'})[c]||'#58a6ff');const l=(this.links.find(x=>x.a===a&&x.b===b||x.a===b&&x.b===a)||{}).l;l&&l.classList.add('hot');const p=this.mid(a);e.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;this.stage.append(e);return new Promise(ok=>this.moves.push({a,b,e,l,ms,t0:this.clock,ok}))}
+ node(ic,name,sub,cls='',btn){const n=el(btn?'button':'div','pl-n '+cls);if(btn){n.type='button'}const b=el('b');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[ic]+'</svg>';b.append(name);const s=el('small','',sub||'');n.append(b,s);n.say=(t,c)=>{s.textContent=t;if(c!=null)n.className='pl-n '+c};return n}
+ screen(n){const s=el('div','pl-scr');n.append(s);const k=x=>{x.scrollTop=1e6};return{line:(t,c)=>{if(s.classList.contains('full')){s.className='pl-scr';s.replaceChildren()}s.append(el('i',c||'',t));while(s.children.length>6)s.firstChild.remove();k(s)},clear:()=>{s.className='pl-scr';s.replaceChildren()},full:(t,b)=>{s.className='pl-scr full';s.style.setProperty('--b',b);s.replaceChildren(t)}}}
+ grid(c,...k){const g=el('div','pl-g '+c,...k);this.stage.append(g);return g}
+ add(e){this.stage.append(e);return e}
+ // An action: a button that changes the scene. The demonstration presses the
+ // same buttons. A click during one that still runs hurries it to its end.
+ act(label,fn,can,box){const b=el('button','',label);b.type='button';const a={b,fn,can};this.acts.push(a);b.onclick=()=>{this.touched=true;if(this.busy){this.queued=a;this.rush=true;return}this.stop();this.doAct(a)};(box||this.box||(this.box=null,this.stage.lastElementChild)).append(b);return a}
+ stop(){this.waits=[];this.moves.forEach(m=>m.e.remove());this.moves=[];this.links.forEach(x=>x.l.classList.remove('hot'));this.set('free')}
+ async doAct(a){if(a.can&&!a.can())return;this.busy=true;this.fresh();await a.fn();this.busy=false;this.rush=false;this.fresh();const q=this.queued;if(q){this.queued=null;this.stop();return this.doAct(q)}}
+ async press(a){await this.wait(500);a.b.classList.add('pl-hit');await this.wait(450);a.b.classList.remove('pl-hit');await this.doAct(a);if(this.state==='free')await new Promise(()=>{})}
+ fresh(){for(const a of this.acts)a.b.disabled=!!(a.can&&!a.can())}
+}
+const later=f=>requestAnimationFrame(f);
+
+const NS='http://www.w3.org/2000/svg',sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const row=()=>el('div','pl-a'),fnd=(t,sub,c)=>el('li',c||'',el('b','',t),el('small','',sub));
+const clip=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ===== 1. A finding ===== */
+SC.finding={title:'From a reading to a finding',hint:'Make trouble, briefly or for longer.',
+ opts:[['what','Watch',[['cpu','the processor'],['temp','a disk\'s temperature']]]],
+ stage(s){const D=s.D=s.opt.what==='cpu'?{n:'Processor load',u:' %',lim:80,calm:22,bad:95,lo:0,hi:100,c:'warn',t:'The processor has been busy for a while',e:'above 80 % through the whole waiting time; an example backup program used most of it',ph:'Amber: it is on the page. The phone stays quiet.'}
+   :{n:'Disk temperature',u:' °C',lim:55,calm:36,bad:62,lo:20,hi:75,c:'bad',t:'A disk is too warm',e:'above 55 °C through the whole waiting time; the other disks are not, so it is not the room',ph:'Red: your phone gets one message.'};
+  s.g=sv('svg',{viewBox:'0 0 600 170',class:'ns-g',role:'img','aria-label':D.n+' over time, with the limit'});const y=s.y=v=>160-(v-D.lo)/(D.hi-D.lo)*150;
+  s.g.append(sv('line',{x1:0,x2:600,y1:y(D.lim),y2:y(D.lim),class:'lim'}));const lt=sv('text',{x:6,y:y(D.lim)-6,class:'lt'});lt.textContent='limit '+D.lim+D.u;s.g.append(lt);s.p=sv('polyline',{class:'ln'});s.g.append(s.p);s.add(s.g);
+  s.k=el('div','pl-k');s.add(s.k);s.hb=el('i','warn');s.hb.style.width=0;const b=el('div','pl-bar',s.hb);b.style.marginTop='8px';s.add(b);
+  s.ph=s.node('phone','Your phone','quiet','off');s.fl=el('ul','pl-l');s.grid('g2',s.fl,s.ph).style.marginTop='14px';
+  s.v=D.calm;s.goal=D.calm;s.H=Array(80).fill(D.calm);s.hold=0;s.gone=0;s.on=false;s.muted=false;
+  s.draw=()=>{s.p.setAttribute('points',s.H.map((v,i)=>i*7.6+','+y(v).toFixed(1)).join(' '));s.p.classList.toggle('hot',s.v>D.lim);
+   s.k.innerHTML='<span>'+D.n+' <b>'+Math.round(s.v)+D.u+'</b></span><span>'+(s.on?(s.gone?'calm again, waiting to be sure':'reported'):s.hold?'over the limit, waiting to be sure':'nothing to report')+'</span>';s.hb.style.width=(s.on?100-s.gone/45*100:s.hold/30*100)+'%';s.hb.className=s.on?D.c:'warn';
+   s.fl.replaceChildren(s.on?fnd(D.t,D.e,D.c):fnd('All quiet','no finding, no message','ok'));s.ph.say(s.on?D.ph:'quiet',s.on&&D.c==='bad'?'bad glow':'off')};
+  s.every(120,()=>{s.v+=(s.goal-s.v)*.22;s.H.push(clip(s.v+(Math.random()-.5)*(D.hi-D.lo)*.05,D.lo,D.hi));s.H.shift();const over=s.v>D.lim;
+   if(over){s.gone=0;if(!s.on&&++s.hold>=30)s.on=true}else{s.hold=Math.max(0,s.hold-3);if(s.on&&++s.gone>=45){s.on=false;s.gone=0;s.hold=0}}s.draw()});
+  s.add(row());s.a1=s.act('A short spike',async()=>{s.goal=D.bad;await s.wait(1500);s.goal=D.calm;await s.wait(1300)});s.a2=s.act('Trouble that stays',async()=>{s.goal=D.bad;await s.wait(5000)});s.a3=s.act('Trouble ends',async()=>{s.goal=D.calm;await s.wait(700)});s.draw()},
+ async run(s){await s.say('NuSentry takes a reading every few moments. A short spike goes over the limit ...');await s.press(s.a1);await s.say('... and nothing happens. One bad reading is not a problem yet.');await s.press(s.a2);await s.say('This time it stays. Only now it becomes a finding, one sentence with its evidence.');await s.press(s.a3);await s.say('And it goes away by itself, but only after it has been calm for long enough. So nothing flickers.');await s.wait(5200)},
+ end:'Your turn: spike it a few times, or change what is watched.'};
+
+/* ===== 2. What changed ===== */
+SC.changes={title:'Everything that starts by itself, and what is new',hint:'Let something new appear, then decide.',
+ stage(s){s.L=[['Backup agent','service, signed'],['Printer support','service, signed'],['Cloud folder','starts when you sign in, signed'],['Nightly clean-up','scheduled task, made by you'],['Graphics driver','driver, signed']].map(x=>({n:x[0],d:x[1],k:'own'}));
+  s.N=[{n:'Photo editor updater',d:'scheduled task, signed by the maker of your photo editor',m:'Likely fine: it came with a program you installed today.',c:'acc'},{n:'helper.exe',d:'starts when you sign in, not signed, sits in a temporary folder',m:'Look at this one: programs that belong here do not live there.',c:'bad'},{n:'Game launcher service',d:'service, signed, set to start with Windows',m:'Harmless, but it would run all the time.',c:'warn'}];s.i=0;s.cur=null;
+  s.u=el('ul','pl-l ns-2');s.add(s.u);s.m=el('div','pl-box');s.m.style.marginTop='12px';s.add(s.m);
+  s.draw=()=>{s.u.replaceChildren(...s.L.map(x=>{const l=el('li',{own:'ok',new:x.c||'warn',off:''}[x.k],el('b','',x.n+' '),x.k==='new'?el('span','pl-tag '+x.c,'new'):x.k==='off'?el('span','pl-tag','switched off'):null,el('small','',x.d));if(x.k==='off')l.style.opacity=.55;return l}));s.m.replaceChildren(...(s.cur?[el('b','','What is '+s.cur.n+'? '),s.cur.m]:['Nothing new since yesterday. '+s.L.filter(x=>x.k==='own').length+' entries are known as yours.']));s.fresh()};
+  s.add(row());s.a1=s.act('Something new appears',async()=>{const x={...s.N[s.i++%3],k:'new'};if(s.L.length>9)s.L.splice(5,1);s.L.push(s.cur=x);s.draw();await s.wait(500)},()=>!s.cur);
+  s.a2=s.act('Accept as mine',async()=>{s.cur.k='own';s.cur=null;s.draw();await s.wait(500)},()=>!!s.cur);s.a3=s.act('Switch it off',async()=>{s.cur.k='off';s.cur=null;s.draw();await s.wait(500)},()=>!!s.cur);s.draw()},
+ async run(s){await s.say('NuSentry knows every service, driver, scheduled task and start-up entry of the computer.');await s.press(s.a1);await s.say('You installed a program, and it brought an updater along. That is new, so you hear of it.');await s.press(s.a2);await s.say('One click, and it belongs to the known list. You are not asked again.');await s.press(s.a1);await s.say('This one is different: not signed, and in a temporary folder. The reason stands next to it.',4200);await s.press(s.a3)},
+ end:'Your turn: let the next one appear and decide.'};
+
+/* ===== 3. Repairs ===== */
+SC.repair={title:'A repair, and the way back',hint:'Choose a problem, repair it, change your mind.',
+ opts:[['p','Problem',[['svc','a stopped service'],['prio','a greedy program'],['dump','no crash record']]]],
+ stage(s){const D=s.D={svc:{a:'Print service',x:'stopped',y:'running',w:'It should start with Windows and does not run.',q:'Starts the service and sets it to start with Windows.',u:'Stops it again and puts the old setting back.'},prio:{a:'Video converter',x:'takes everything',y:'steps aside for others',w:'It uses the whole processor, and everything else is slow.',q:'Lowers its priority. It keeps working, others go first.',u:'Gives it its old priority back.'},dump:{a:'Crash record',x:'switched off',y:'switched on',w:'After a blue screen there would be nothing to look at.',q:'Tells Windows to write a small file at every crash.',u:'Switches the record off again.'}}[s.opt.p];
+  s.b=s.node('warn',D.a,D.x,'bad');s.n=s.node('shield','NuSentry','has an idea','acc');s.j=s.node('book','Notebook','what was, before','vio');s.grid('g3',s.b,s.n,s.j);s.link(s.b,s.n);s.link(s.n,s.j);
+  s.q=el('div','pl-box');s.add(s.q);s.lg=el('ul','pl-l');s.add(s.lg);s.ok=false;s.saved=false;s.t=9*60+12;const log=(t,c)=>{s.t+=1;s.lg.prepend(el('li',c,('0'+Math.floor(s.t/60)).slice(-2)+':'+('0'+s.t%60).slice(-2)+'  '+t));while(s.lg.children.length>4)s.lg.lastChild.remove()};
+  const text=()=>s.q.replaceChildren(el('b','',s.ok?'Undo: ':'Repair: '),s.ok?D.u:D.w+' '+D.q);text();
+  s.add(row());s.a1=s.act('Repair it',async()=>{await s.send(s.b,s.n,'how is it now?','warn',800);await s.send(s.n,s.j,'write that down','vio',800);s.j.say('was: '+D.x,'vio glow');await s.send(s.n,s.b,'repair','ok',800);s.ok=true;s.b.say(D.y,'ok glow');s.n.say('checked, it worked','ok');log(D.a+': '+D.y+' (you pressed Repair)','ok');text()},()=>!s.ok);
+  s.a2=s.act('Undo',async()=>{await s.send(s.j,s.n,'as it was','vio',800);await s.send(s.n,s.b,'put back','warn',800);s.ok=false;s.b.say(D.x,'bad');s.n.say('has an idea','acc');log(D.a+': '+D.x+' again (you pressed Undo)','warn');text()},()=>s.ok)},
+ async run(s){await s.say('A finding comes with a suggestion, and it says exactly what it will do. Nothing starts by itself.');await s.press(s.a1);await s.say('Before the change it wrote down how things were. Afterwards it checks that it worked.');await s.press(s.a2);await s.say('So the way back is one click too. What cannot be undone says so before you press.')},
+ end:'Your turn: repair it, or choose another problem.'};
+
+/* ===== 4. Load ===== */
+SC.load={title:'What is using the computer',hint:'Sort it, start something heavy, click a program.',
+ opts:[['by','Most',[['c','processor'],['m','memory'],['g','graphics']]]],
+ stage(s){s.P=[['Media server',14,18,22],['Web browser',9,24,6],['Database',6,15,0],['Virtual machine',11,30,0],['Backup',4,5,0],['Music player',2,3,1]].map(x=>({n:x[0],b:{c:x[1],m:x[2],g:x[3]},v:{c:x[1],m:x[2],g:x[3]},h:Array(60).fill(0).map((_,i)=>clip(x[1]+Math.sin(i/5+x[2])*3+Math.random()*3,0,100))}));s.big=null;s.sel=s.P[0];
+  s.t=el('div');s.add(s.t);s.dt=el('div','pl-box');s.dt.style.marginTop='12px';s.add(s.dt);s.ps=sv('svg',{viewBox:'0 0 600 70',class:'ns-g',role:'img','aria-label':'processor use over the last hour'});s.pl=sv('polyline',{class:'ln'});s.ps.append(s.pl);s.dh=el('div');s.dt.append(s.dh,s.ps);
+  s.draw=()=>{const k=s.opt.by,L=[...s.P].sort((a,b)=>b.v[k]-a.v[k]),f=document.activeElement&&s.t.contains(document.activeElement)&&document.activeElement.dataset.n;
+   s.t.replaceChildren(...L.map(p=>{const b=el('button','ns-row'+(p===s.sel?' on':''));b.type='button';b.dataset.n=p.n;b.setAttribute('aria-pressed',p===s.sel);const i=el('i',p.v[k]>45?'warn':'acc');i.style.width=clip(p.v[k],0,100)+'%';b.append(el('span','',p.n),el('div','pl-bar',i),el('b','',Math.round(p.v[k])+' %'));b.onclick=()=>{s.touched=true;s.sel=p;if(s.state==='playing'||s.state==='paused')s.stop();s.draw()};return b}));
+   if(f){const b=[...s.t.children].find(x=>x.dataset.n===f);b&&b.focus()}
+   s.dh.replaceChildren(el('b','',s.sel.n),' - processor use over the last hour');s.pl.setAttribute('points',s.sel.h.map((v,i)=>i*10.17+','+(66-v*.62).toFixed(1)).join(' '))};
+  s.every(900,()=>{for(const p of s.P){for(const k of 'cmg')p.v[k]=clip(p.v[k]+(p.b[k]-p.v[k])*.5+(Math.random()-.5)*(k==='m'?.6:Math.min(4,p.b[k])),0,100);p.h.push(p.v.c);p.h.shift()}s.draw()});
+  s.add(row());s.a1=s.act('Start a big job',async()=>{const x=s.big={n:'Video converter',b:{c:68,m:12,g:74},v:{c:5,m:3,g:4},h:Array(60).fill(0)};s.P.push(x);s.sel=x;s.draw();await s.wait(3200)},()=>!s.big);s.a2=s.act('The job is done',async()=>{const x=s.big;x.b={c:0,m:0,g:0};await s.wait(2600);s.P=s.P.filter(p=>p!==x);s.sel=s.P[0];s.big=null;s.draw();await s.wait(200)},()=>!!s.big);s.draw()},
+ live(s){s.draw()},
+ async run(s){await s.say('Every program with its share, live. You can sort by processor, memory or graphics card.');await s.press(s.a1);await s.say('A video converter starts and climbs to the top. Below is its last hour, so you see when it began.');await s.press(s.a2);await s.say('The history stays, so yesterday\'s slow evening can still be explained today.')},
+ end:'Your turn: click a program to see its last hour.'};
+
+/* ===== 5. What happened ===== */
+SC.timeline={title:'What happened today',hint:'Filter the list, or click a line.',
+ opts:[['f','Show',[['all','everything'],['bad','problems'],['up','updates'],['re','repairs']]]],
+ stage(s){s.E=[['03:00','up','','Windows updates were installed','Two updates. They asked for a restart.'],['03:20','up','','The computer restarted, as planned','It was away for three minutes. Everything that ran before was running again afterwards, except one program.'],['03:24','bad','warn','The photo library did not come back','It was on the list from before the restart and was missing after it.'],['03:26','re','ok','The photo library was started again','You pressed the button. It answered four seconds later.'],['11:42','bad','warn','6 devices left the Wi-Fi within a minute','Folded into one line, because they belong together: all six used the same access point.'],['11:45','re','ok','The 6 devices are back','The access point had restarted for its own update.'],['16:08','up','','A new version of the web browser','Installed from the page, signature checked first.'],['19:30','bad','bad','A backup is late','It usually comes every evening at six.'],['19:51','re','ok','The backup arrived','Its size is normal and it can be opened.']];s.sel=2;
+  s.u=el('div','ns-tl');s.add(s.u);s.d=el('div','pl-box');s.d.style.marginTop='12px';s.d.style.minHeight='4.4em';s.add(s.d);
+  s.draw=()=>{const f=s.opt.f,L=s.E.map((e,i)=>[e,i]).filter(([e])=>f==='all'||e[1]===f);if(!L.some(x=>x[1]===s.sel))s.sel=L[0][1];s.u.replaceChildren(...L.map(([e,i])=>{const b=el('button',e[2]+(i===s.sel?' on':''),el('span','',e[0]),el('i',e[2]||'acc'),e[3]);b.type='button';b.setAttribute('aria-pressed',i===s.sel);b.onclick=()=>{s.touched=true;if(s.state==='playing'||s.state==='paused')s.stop();s.sel=i;s.draw();s.u.querySelector('.on').focus()};return b}));s.d.replaceChildren(el('b','',s.E[s.sel][0]+'  '),s.E[s.sel][4])};s.draw()},
+ live(s){if(s.state==='playing'||s.state==='paused')s.stop();s.draw()},
+ async run(s){s.opt.f='all';s.root.querySelectorAll('.pl-o button').forEach((b,i)=>{b.classList.toggle('on',!i);b.setAttribute('aria-pressed',!i)});const go=async(i,t)=>{s.sel=i;s.draw();await s.say(t)};await go(0,'Something was odd this morning. The day is one list, read it from the top.');await go(1,'Updates in the night, then a restart.');await go(2,'And here it is: one program did not come back.');await go(3,'It was started again two minutes later. No digging through logs.');await go(4,'Things that belong together are one line, not six.')},
+ end:'Your turn: click a line to read more about it.'};
+
+/* ===== 6. Network ===== */
+SC.network={title:'An example house',hint:'Break something and see what NuSentry says.',
+ stage(s){s.r=s.node('net','Router','connected','ok');s.ap=['Upstairs','Living room','Basement'].map(n=>s.node('wifi',n,'3 devices','ok'));s.grid('g3',el('div'),s.r,el('div'));s.grid('g3',...s.ap);s.ap.forEach(a=>s.link(s.r,a));
+  s.dv=[['Thermostat','Lamp','Speaker'],['Television','Tablet','Doorbell'],['Printer','Sensor','Washer']].map(l=>{const c=el('div','ns-ch',...l.map(n=>el('i','ok',n)));return c});s.grid('g3',...s.dv);s.u=el('ul','pl-l');s.add(s.u);s.bad=null;
+  s.say2=(t,d,c)=>s.u.replaceChildren(fnd(t,d,c));
+  s.clean=()=>{s.bad=null;s.r.say('connected','ok');s.ap.forEach(a=>a.say('3 devices','ok'));s.links.forEach(x=>x.l.classList.remove('cut'));s.dv.forEach(c=>{[...c.children].forEach(x=>{if(x.dataset.x)x.remove();else x.className='ok'})});s.say2('The network is well','9 devices, 3 access points','ok')};
+  s.add(row());const A=(t,k,f)=>s.act(t,async()=>{if(s.bad)s.clean();s.bad=k;await f();s.fresh()},()=>s.bad!==k);
+  s.a1=A('An access point stops','ap',async()=>{s.links[2].l.classList.add('cut');s.ap[2].say('does not answer','bad glow');[...s.dv[2].children].forEach(x=>x.className='off');await s.wait(700);s.say2('The access point Basement is down','its 3 devices went with it, so you get one message and not four','bad')});
+  s.a2=A('A stranger joins','new',async()=>{const x=el('i','warn','?');x.dataset.x=1;s.dv[0].append(x);s.ap[0].say('4 devices','warn glow');s.say2('A new device is on the Wi-Fi','looking at how it behaves ...','warn');await s.wait(1900);x.textContent='Phone';s.say2('A new device is on the Wi-Fi: probably a phone','judged by its maker, its name and the way it talks; is it yours?','warn')});
+  s.a3=A('A device struggles','weak',async()=>{s.dv[1].children[2].className='warn';s.ap[1].say('3 devices','warn');for(let i=0;i<3;i++)await s.send(s.r,s.ap[1],'are you there?','warn',500);s.say2('The doorbell answers only every second time','it says "connected", but it is much worse than usual for it; try another access point','warn')});
+  s.a4=s.act('All well again',async()=>{s.clean();await s.wait(300)},()=>!!s.bad);s.clean();s.fresh()},
+ async run(s){await s.say('NuSentry asks the router and the devices themselves, because "connected" does not always mean that it works.');await s.press(s.a1);await s.say('An access point stops. You read the cause, not a list of its victims.');await s.press(s.a2);await s.say('Somebody new. It works out what it could be and asks you.');await s.press(s.a3);await s.say('Each device is compared with itself, with how it normally does.');await s.press(s.a4)},
+ end:'Your turn: break something.'};
+
+/* ===== 7. Downloads ===== */
+SC.guard={title:'A file arrives',hint:'Choose what you downloaded.',
+ opts:[['f','You downloaded',[['bad','invoice.pdf.exe'],['ok','a signed installer'],['odd','a little tool'],['pic','a photo']]]],
+ stage(s){const D=s.D={bad:{n:'invoice.pdf.exe',c:['pretends to be a document','not signed','can read saved passwords','can send data out'],v:'bad',m:'An invoice does not need any of that.',r:'Put away in quarantine',e:'It cannot run there. If it was a mistake, one click brings it back.'},ok:{n:'editor-setup.exe',c:['installs a program','signed by its maker','asks for administrator rights'],v:'ok',m:'',r:'Released',e:'It reads clean and the signature is valid. It took a moment.'},odd:{n:'keyhelper.exe',c:['not signed','reads what you type','no network access'],v:'warn',m:'It may be a shortcut tool. It could also listen in.',r:'Needs you',e:'It stays held until you decide. The decision is remembered for the next one of its kind.'},pic:{n:'holiday.jpg',c:['is really a picture'],v:'ok',m:'',r:'Nothing to do',e:'A picture cannot start, so it was not held.'}}[s.opt.f];
+  s.f=s.node('file',D.n,'on its way','off');s.g=s.node('shield','Download guard','watches the folder','acc');s.m=s.node('brain','Local model','is not needed yet','off');s.grid('g3',s.f,s.g,s.m);s.link(s.f,s.g);s.link(s.g,s.m);
+  s.h=el('h4','','What it could do');s.c=el('div','ns-ch');s.add(el('div','pl-box ns-b',s.h,s.c));s.u=el('ul','pl-l');s.add(s.u)},
+ async run(s){const D=s.D,pic=s.opt.f==='pic';await s.say('A new file lands in the download folder.');s.f.say('just arrived','warn');
+  if(!pic){await s.say('It is a program, so it is held at once: it cannot be started while it is being looked at.');await s.send(s.g,s.f,'hold','warn');s.f.say('held','warn glow')}
+  await s.say('The guard reads the file without running it, and lists what it could do.');await s.send(s.f,s.g,'read','acc');for(const c of D.c){s.c.append(el('i',/^(not signed|pretends|can |reads what)/.test(c)?(D.v==='bad'?'bad':'warn'):'ok',c));await s.wait(650)}
+  if(D.m){await s.say('That is not clear enough, so a language model on this computer gets the list. Nothing is uploaded.');await s.send(s.g,s.m,'does this fit?','vio');s.m.say('thinking','vio glow');await s.wait(1500);s.m.say(D.m,'vio');await s.send(s.m,s.g,'answer','vio')}
+  await s.say(D.r+'. '+D.e);if(!pic)await s.send(s.g,s.f,D.v==='ok'?'released':D.v==='bad'?'quarantine':'still held',D.v,800);s.f.say(D.r.toLowerCase(),D.v+' glow');s.u.replaceChildren(fnd(D.r,D.e,D.v))},
+ end:'Your turn: choose another file.'};
+
+/* ===== 8. Updates ===== */
+SC.updates={title:'What is out of date',hint:'Pick programs and update them.',
+ stage(s){s.P=[['Archive tool','7.1','7.2',1],['Web browser','131','132',1],['Media player','3.0','3.1',1],['Printer software','5.4','5.6',0],['Text editor','8.7','8.7',2]].map(x=>({n:x[0],a:x[1],b:x[2],k:x[3],p:0,st:x[3]===2?'up to date':x[3]?'ready':'by hand',on:x[3]===1}));
+  s.t=el('div');s.add(s.t);s.busyU=false;s.draw=()=>{s.t.replaceChildren(...s.P.map(p=>{const i=el('i',p.st==='done'?'ok':'acc');i.style.width=p.p+'%';const c=el('button','ns-ck'+(p.on?' on':''),p.on?'\u2713':'');c.type='button';c.disabled=p.k!==1||p.st!=='ready';c.setAttribute('aria-pressed',p.on);c.setAttribute('aria-label','Update '+p.n);c.onclick=()=>{s.touched=true;if(s.state!=='free')s.stop();p.on=!p.on;s.draw()};
+    return el('div','ns-up',c,el('span','',p.n,el('small','',p.k===2||p.st==='done'?'version '+p.b:p.a+' \u2192 '+p.b)),el('div','pl-bar',i),el('small','',p.st==='by hand'?'opens the maker\'s page':p.st))}));s.fresh()};
+  s.add(row());const can=()=>s.P.some(p=>p.on&&p.st==='ready');
+  s.a1=s.act('Update the chosen ones',async()=>{const Q=s.P.filter(p=>p.on&&p.st==='ready');Q.forEach(p=>p.st='waiting its turn');s.draw();for(const p of Q){for(const [t,to] of [['downloading',45],['checking the signature',55],['installing',95]]){p.st=t;while(p.p<to){p.p=Math.min(to,p.p+7);s.draw();await s.wait(130)}s.draw();await s.wait(350)}p.p=100;p.st='done';s.draw();await s.wait(300)}},can);
+  s.a2=s.act('A new month',async()=>{s.P.forEach(p=>{if(p.k===1){p.a=p.b;p.b=(+p.b+(p.b.includes('.')?.1:1)).toFixed(p.b.includes('.')?1:0);p.p=0;p.st='ready';p.on=true}});s.draw();await s.wait(300)},()=>s.P.every(p=>p.k!==1||p.st==='done'));s.draw()},
+ async run(s){await s.say('Installed programs are compared with what their makers offer.');await s.press(s.a1);await s.say('One after the other: download, check who signed it, install, look again. No windows to click through.')},
+ end:'Where an automatic way would not be safe, it says so and links to the maker instead.'};
+
+/* ===== 9. Restart ===== */
+SC.restart={title:'Restart without a bad surprise',hint:'Go through it step by step.',
+ stage(s){s.C=[['Backup','running, 4 minutes left',0],['Films playing','nobody is watching',1],['Virtual machines','can be stopped',1],['Windows updates','installed, nothing half done',1]];s.T=['Database','Photo library','Media server','File shares','Virtual machine 1','Virtual machine 2'];s.ph='on';
+  s.l=el('div','pl-box');s.r=el('div','pl-box');s.grid('g2',s.l,s.r).style.alignItems='start';s.scr=el('div');s.sc2=s.screen(s.scr);s.add(s.scr);s.up=s.T.map(()=>1);
+  s.draw=()=>{const k=el('div','ns-ls',...s.C.map(c=>el('div','',el('i',c[2]?'ok':'warn',c[2]?'\u2713':'!'),el('span','',c[0],el('small','',c[1])))));s.l.replaceChildren(el('h4','','Before: is anything still busy?'),k);
+   s.r.replaceChildren(el('h4','','What runs here'),el('div','ns-ls',...s.T.map((t,i)=>{const u=s.up[i];return el('div','',el('i',u===1?'ok':u===2?'bad':'',u===1?'\u2713':u===2?'!':'\u00b7'),el('span','',t,el('small','',u===1?'running':u===2?'did not come back':'not yet')))})));s.fresh()};
+  s.add(row());s.a1=s.act('Prepare',async()=>{s.C[0][1]='finishing, nothing new starts';s.draw();await s.wait(1800);s.C[0][1]='done';s.C[0][2]=1;s.ph='ready';s.draw();s.sc2.line('ready to restart','ok');await s.wait(300)},()=>s.ph==='on');
+  s.a2=s.act('Restart',async()=>{s.ph='off';s.sc2.line('6 things run here: written down','acc');s.fresh();await s.wait(900);s.up=s.T.map(()=>0);s.draw();s.sc2.full('Restarting ...','#0b3d91');await s.wait(2300);s.sc2.line('started, comparing with the list','acc');for(const i of [0,3,2,4,5]){s.up[i]=1;s.draw();await s.wait(520)}await s.wait(900);s.up[1]=2;s.draw();s.sc2.line('missing: Photo library','bad');s.ph='miss';s.fresh();await s.wait(300)},()=>s.ph==='ready');
+  s.a3=s.act('Start the missing one',async()=>{await s.wait(700);s.up[1]=1;s.sc2.line('Photo library answers','ok');s.sc2.line('all 6 are back','ok');s.ph='on';s.C[0]=['Backup','not running',1];s.draw();await s.wait(300)},()=>s.ph==='miss');
+  s.sc2.line('nothing planned');s.draw()},
+ async run(s){await s.say('A computer that does many things should not just be switched off. First: is anything still working?');await s.press(s.a1);await s.say('The backup may finish, and nothing new begins. The button is yours, it never restarts by itself.');await s.press(s.a2);await s.say('Afterwards it compares. Five came back, one did not. Normally you would notice that days later.');await s.press(s.a3)},
+ end:'The comparison also runs after a power cut, when nobody prepared anything.'};
+
+/* ===== 10. Crashes ===== */
+SC.crash={title:'A blue screen, in plain words',hint:'Choose a crash.',
+ opts:[['c','The crash',[['drv','a driver'],['mem','damaged memory'],['once','once, no pattern']]]],
+ stage(s){s.D={drv:{code:'EXAMPLE_DRIVER_FAULT',l:['whose code was running?','an example sound driver','seen before? yes, twice'],v:'The sound driver caused it',e:'It was its code both times. A newer version exists: install that first.',c:'bad'},mem:{code:'EXAMPLE_MEMORY_FAULT',l:['whose code was running?','a different program each time','one changed bit in the data'],v:'Memory modules are under suspicion',e:'Three crashes in three different programs, each with a small piece of damaged data. Run a memory test.',c:'bad'},once:{code:'EXAMPLE_KERNEL_FAULT',l:['whose code was running?','Windows itself','seen before? no'],v:'No culprit can be named yet',e:'Windows only noticed the damage, and it happened once. If it comes again, there is something to compare.',c:'warn'}}[s.opt.c];
+  s.a=el('div');s.x=s.screen(s.a);s.x.full('The computer is running','#14532d');s.b=el('div');s.y=s.screen(s.b);s.y.line('waiting for a crash record');s.grid('g2',s.a,s.b);s.u=el('ul','pl-l');s.add(s.u);s.k=el('div','pl-k');s.add(s.k)},
+ async run(s){const D=s.D;await s.say('It happens at night, and in the morning the computer has simply restarted.');s.x.full(':(   '+D.code,'#0b3d91');await s.wait(1500);s.x.full('The computer is running','#14532d');
+  await s.say('Windows left a small file about it. NuSentry opens it with Microsoft\'s own debugger.');s.y.line('reading the crash record','acc');for(const l of D.l){await s.wait(850);s.y.line(l)}
+  await s.say('And it says what that means, and also how sure it is.');s.y.line('finished','ok');s.u.replaceChildren(fnd(D.v,D.e,D.c));s.k.innerHTML='<span>The crash record <b>stays on this computer</b></span><span>Read <b>once</b>, then kept</span>'},
+ end:'Your turn: choose another crash.'};
+
+/* ===== 11. Backups ===== */
+SC.backups={title:'Two weeks of backups',hint:'Let nights pass, and let something go wrong.',
+ stage(s){s.B=[['Photos',40],['Database',6],['Virtual machine',90],['Settings',1]].map(x=>({n:x[0],g:x[1],h:Array(14).fill(1),f:0}));s.u=el('div');s.add(s.u);s.l=el('ul','pl-l');s.add(s.l);
+  s.draw=()=>{s.u.replaceChildren(...s.B.map(b=>{const c=el('div','ns-day',...b.h.map((x,i)=>{const d=el('i',['bad','ok','warn'][x]);d.title=(13-i?13-i+' nights ago':'last night')+': '+['no backup','fine','much smaller than usual'][x];return d}));const z=b.h[13];return el('div','ns-bk',el('span','',b.n,el('small','',z===1?b.g+' GB, can be opened':z===2?Math.max(1,Math.round(b.g/5))+' GB instead of '+b.g:'nothing came')),c)}));
+   const F=[];for(const b of s.B){const m=b.h.length-1-b.h.lastIndexOf(1);if(b.h[13]===0)F.push(fnd(b.n+': no backup for '+m+(m>1?' nights':' night'),'it usually comes every night','bad'));if(b.h[13]===2)F.push(fnd(b.n+': the newest backup is much too small','a fifth of the usual size; something was probably left out','warn'))}s.l.replaceChildren(...(F.length?F:[fnd('Every backup came last night','all four could be opened','ok')]));s.fresh()};
+  const night=async()=>{for(const b of s.B){b.h.push(b.f===1?0:b.f===2?2:1);b.h.shift()}s.draw();await s.wait(500)};
+  s.add(row());s.a1=s.act('A night passes',night);s.a2=s.act('The database backup stops',async()=>{s.B[1].f=1;await night()},()=>!s.B[1].f);s.a3=s.act('The photo folder is half empty',async()=>{s.B[0].f=2;await night()},()=>!s.B[0].f);s.a4=s.act('Repair both',async()=>{s.B.forEach(b=>b.f=0);await night()},()=>s.B.some(b=>b.f));s.draw()},
+ async run(s){await s.say('Every square is a night. NuSentry learned by itself how often each backup comes and how large it is.');await s.press(s.a2);await s.press(s.a1);await s.say('The database backup is missing. You hear of it the next morning, not on the day you need it.');await s.press(s.a3);await s.say('This one arrived, but it is far too small. A file that exists is not yet a backup.');await s.press(s.a4)},
+ end:'Your turn: let some nights pass.'};
+/* ===== Start on the page ===== */
+const style=el('style');style.textContent=CSS;document.head.append(style);
+let last=0;const loop=t=>{const dt=Math.min(64,t-last);last=t;for(const p of ALL)p.tick(dt);later(loop)};
+const io=new IntersectionObserver(l=>{for(const e of l){const p=e.target.play;p.vis=e.isIntersecting;
+ // plays once by itself, unless the computer asks for less movement
+ if(e.intersectionRatio>.55&&!p.touched&&!quiet&&p.sc.run&&p.state==='idle'&&!p.root.dataset.wait){p.touched=true;p.start()}}},{threshold:[0,.1,.56]});
+const mount=root=>{if(root.play||!SC[root.dataset.play])return;const p=root.play=new Play(root);ALL.push(p);io.observe(root);return p};
+window.NSPlay={mount,ALL,SC,quiet};
+const all=()=>document.querySelectorAll('[data-play]').forEach(mount);document.readyState==='loading'?addEventListener('DOMContentLoaded',all):all();later(loop);
+})();
+
+
+
+
+(()=>{const S=[...document.querySelectorAll('main>section')],nav=document.querySelector('header nav'),A=S.map(s=>{const a=document.createElement('a');a.href='#'+s.id;a.title=s.dataset.t||'Welcome';a.setAttribute('aria-label',a.title);nav.append(a);return a});
+let cur=0,run=0;const B=[document.getElementById('auto'),document.getElementById('auto2')];
+const spy=()=>{let c=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.45)c=i});cur=c;A.forEach((a,i)=>{a.classList.toggle('on',i===c);if(i<=c)a.classList.add('seen')})};
+let t;addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(()=>{t=0;spy()})},{passive:true});
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView();cur=i;return i};
+// the tour: each chapter plays once, then the next one comes
+const label=()=>B.forEach(b=>b.textContent=run?'\u275A\u275A Stop the tour':'\u25B6 Play the tour');
+const stop=()=>{if(!run)return;run=0;NSPlay.ALL.forEach(p=>{p.onend=null});label()};
+const play=async i=>{const me=run=Date.now();label();for(;i<S.length&&run===me;i++){go(i);const d=S[i].querySelector('[data-play]'),p=d&&d.play;
+ // a scene that has no script of its own shows a few choices
+ if(p&&p.sc.run){p.touched=true;await new Promise(r=>setTimeout(r,900));if(run!==me)return;p.start();await new Promise(ok=>{p.onend=ok});p.onend=null;await new Promise(r=>setTimeout(r,2600))}
+ else if(p){const b=[...d.querySelectorAll('.pl-o button')];for(const k of [2,5,11,3,0]){await new Promise(r=>setTimeout(r,2600));if(run!==me)return;b[k]&&b[k].click()}await new Promise(r=>setTimeout(r,2600))}
+ else await new Promise(r=>setTimeout(r,i?3000:3800))}if(run===me)stop()};
+const flip=()=>run?stop():play(cur>=S.length-1?0:cur);B.forEach(b=>b.onclick=flip);
+addEventListener('wheel',stop,{passive:true});addEventListener('touchmove',stop,{passive:true});document.addEventListener('click',e=>{if(e.isTrusted&&!B.includes(e.target))stop()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'){stop();go(cur+1)}else if(e.key==='ArrowLeft'){stop();go(cur-1)}else if(e.key==='p'||e.key==='P')flip()});
+// the checks on the first page: green ones beat, a click makes one speak up
+const W=document.getElementById('wall'),M=document.getElementById('wn'),K=[['Processor','Something keeps it busy. A backup program, for 20 minutes now.'],['Memory','Memory is running out. One program grows and never gives any back.'],['Disk space','The film disk is full in about three weeks, at the present speed.'],['Disk health','One disk reports bad spots. It still works; copy it soon.'],['Temperatures','The case is warmer than usual. One fan has stopped.'],['Firewall','The firewall is off on this network.'],['Virus protection','The virus list is nine days old.'],['Downloads','A program is waiting for your decision.'],['Start-up','Something new starts with Windows as of today.'],['Open doors','A program accepts connections since this morning. It did not before.'],['Sign-ins','Somebody guessed at a password 40 times.'],['Router','The internet was gone for two minutes.'],['Wi-Fi','The doorbell answers only half of the time.'],['Services','The print service has stopped.'],['Virtual machines','One did not start after the restart.'],['Containers','One restarts again and again.'],['Updates','Two programs have a newer version.'],['Drivers','A newer graphics driver is out.'],['Crashes','A blue screen last night. The sound driver caused it.'],['Backups','No backup for two nights.'],['Event log','The same error 300 times since midnight.']],T=[];
+const n=innerWidth<900?12:K.length,quietNow=()=>{const h=T.filter(x=>x.hot);M.innerHTML=h.length?'':'<b>'+n+' of '+n+'</b> checks are quiet. Click one to let it speak up.';if(h.length){const b=document.createElement('b');b.textContent=h[h.length-1].k[0]+': ';M.append(b,h[h.length-1].k[1])}};
+const set=(x,h)=>{x.hot=h;x.b.className=h?'hot':'';x.b.style.setProperty('--c',h?'#e3b341':'#3fb950');x.b.lastChild.lastChild.textContent=h?'needs you':'fine';x.b.setAttribute('aria-pressed',h);T.splice(T.indexOf(x),1);T.push(x);quietNow()};
+for(const k of K.slice(0,n)){const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span>';const s=document.createElement('small');b.lastChild.append(k[0],s);W.append(b);const x={b,k};T.push(x);b.onclick=()=>{x.mine=true;set(x,!x.hot)};s.textContent='fine'}
+T.forEach(x=>x.b.style.setProperty('--c','#3fb950'));quietNow();
+if(!NSPlay.quiet){let beat=0,auto=null;setInterval(()=>{if(document.hidden||S[0].getBoundingClientRect().bottom<0)return;const c=W.children,o=c[beat%c.length];if(!o.classList.contains('hot')){o.classList.add('beat');setTimeout(()=>o.classList.remove('beat'),600)}beat++;
+ // now and then one speaks up by itself and is fine again, until somebody clicks
+ if(T.some(x=>x.mine))return;if(beat%26===8){auto=T[Math.floor(Math.random()*T.length)];set(auto,true)}else if(beat%26===22&&auto){set(auto,false);auto=null}},260)}
+spy()})();
+</script></body></html>
